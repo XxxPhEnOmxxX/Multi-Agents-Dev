@@ -43,10 +43,23 @@
 | Action | Required Permission |
 | --- | --- |
 
+## Testability Design
+
+| Behavior / criterion | Owning layer | Test boundary | Seam / double | TDD mode |
+| --- | --- | --- | --- | --- |
+
+Document as applicable:
+
+- real domain objects used by tests;
+- ports for external systems, persistence, clocks, IDs, randomness, or side effects;
+- adapter contracts requiring separate verification;
+- UI behaviors that need component/integration coverage;
+- verification-first or exempt changes and their replacement gates.
+
 ## Validation Strategy
 
-| Behavior | Test Type |
-| --- | --- |
+| Behavior / risk | Test or gate type | Command / evidence |
+| --- | --- | --- |
 
 ## Risks
 
