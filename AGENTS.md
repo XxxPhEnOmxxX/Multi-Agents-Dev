@@ -21,6 +21,8 @@ Rules:
 - Do not implement before planning.
 - Use one task per branch/PR when possible.
 - Keep changes scoped and reviewable.
+- Classify behavior changes before coding; use `test-driven-development` for RED/GREEN/REFACTOR and record the selected mode.
+- Use explicit verification gates for documentation, visual-only work, generated artifacts, and declarative changes where TDD adds no useful signal.
 - Do not access secrets, production data, private keys, customer data, or real credentials without explicit approval.
 - Do not run destructive commands without explicit approval.
 - Validate with evidence before reporting completion.
@@ -81,6 +83,7 @@ Use this rule:
 small task -> relevant spec/task + touched files
 feature planning -> guide spine + selected templates
 feature delivery -> tlc-spec-driven + selected specialist agents
+observable behavior implementation -> testing-strategy as needed + test-driven-development
 new project -> project-from-zero guide + selected project templates
 ```
 
@@ -94,12 +97,12 @@ Use roles as responsibilities. Do not invent new agents unless a project clone d
 
 | Role | Use For |
 | --- | --- |
-| `software-architect` | architecture, boundaries, DDD, Clean/Hexagonal/CQRS decisions |
-| `backend-specialist` | backend APIs, services, domain/application code, persistence, integrations |
-| `frontend-specialist` | UI, UX flows, frontend state, accessibility, API integration |
-| `security-engineer` | auth, permissions, secrets, privacy, threat modeling |
-| `qa-engineer` | tests, acceptance criteria, CI, validation evidence |
-| `devops-engineer` | CI/CD, runtime, Docker, deploy, observability, backups |
+| `software-architect` | architecture, boundaries, DDD, Clean/Hexagonal/CQRS decisions, testability seams |
+| `backend-specialist` | backend APIs, services, domain/application code, persistence, integrations, TDD implementation |
+| `frontend-specialist` | UI, UX flows, frontend state, accessibility, API integration, behavioral UI tests |
+| `security-engineer` | auth, permissions, secrets, privacy, threat modeling, security regression review |
+| `qa-engineer` | tests, acceptance criteria, CI, validation evidence, independent TDD evidence review |
+| `devops-engineer` | CI/CD, runtime, Docker, deploy, observability, backups, testable automation and verification gates |
 
 Use the smallest useful set of agents.
 
@@ -124,7 +127,7 @@ End each task with:
 
 ## What Did Not Change
 
-## Tests and Gates
+## TDD, Tests and Gates
 
 ## Security Notes
 
