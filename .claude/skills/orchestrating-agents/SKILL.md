@@ -1,19 +1,31 @@
 ---
 name: orchestrating-agents
-description: Orchestrates specialized agents through mandatory issue-first code delivery, feasibility and impact planning, safe permission gates, atomic execution, draft pull requests, QA, risk-based Security review, GitHub Actions, correction loops, merge gates, issue closure, and handoff. Use when receiving any development task, planning multi-agent work, creating issues, delegating specialists, coordinating pull requests, or completing code changes.
+description: Mandatory first step for every request in this session, before any response or action — classifies scope and routes to a direct answer, a lighter validation path, or the full issue-first code delivery lifecycle (feasibility and impact planning, safe permission gates, atomic execution, draft pull requests, QA, risk-based Security review, GitHub Actions, correction loops, merge gates, issue closure, and handoff). Use for every request received in the session, not only development tasks.
 ---
 
 # Orchestrating Agents
 
-Use this skill when receiving, planning, delegating, coordinating, reviewing, or completing development work with specialized agents.
+Use this skill as the mandatory first step for every request received in the session — before responding, answering, or taking any action — to classify the request and decide whether it needs a direct answer, a lighter validation path, or the full delivery lifecycle below.
 
 The orchestrator owns lifecycle state and must preserve context in GitHub issues, classify the development method, require permission before sensitive access, choose the smallest useful team, and block merge until current evidence satisfies every applicable gate.
 
+## Classification
+
+Every request in the session — including questions, research, and read-only investigation — starts here. Classify into exactly one path before responding or acting:
+
+```txt
+(a) Direct answer -> no code or executable behavior affected; answer or explain directly. No issue/branch/PR required.
+(b) Lighter validation path -> analysis-only, discussion-only, or documentation/comment-only work with no executable-behavior change (see the Applicability section of `references/mandatory-code-change-workflow.md`). Use appropriate validation; issue/branch/PR remain optional.
+(c) Full mandatory lifecycle -> the request creates, modifies, deletes, regenerates, or replaces code or executable behavior. Follow the complete 17-step lifecycle below with no exceptions for size or urgency.
+```
+
+Classification itself is never skipped, even when the outcome is (a) or (b).
+
 ## Core rule
 
-Do not execute before planning.
+Do not respond to or act on any request without first classifying it (see Classification above).
 
-Every implementation or alteration of code must follow the complete mandatory lifecycle in `references/mandatory-code-change-workflow.md`.
+Every implementation or alteration of code must additionally follow the complete mandatory lifecycle in `references/mandatory-code-change-workflow.md`.
 
 ```txt
 1. receive/classify
