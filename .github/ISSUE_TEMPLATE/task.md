@@ -28,6 +28,24 @@ What should not be changed?
 - [ ] Criterion 2
 - [ ] Criterion 3
 
+## Development method
+
+Does this task create or change observable behavior?
+
+- [ ] Yes
+- [ ] No
+
+Select the planned mode:
+
+- [ ] `required` — new observable behavior
+- [ ] `regression-first` — reproducible bug fix
+- [ ] `characterization-first` — legacy/refactor without adequate coverage
+- [ ] `contract-first` — adapter, repository, mapper, protocol, or external contract
+- [ ] `verification-first` — declarative or operational change with no useful behavior-level test
+- [ ] `exempt` — documentation, visual-only, generated, or other justified non-TDD work
+
+First test and expected RED, or replacement gate and rationale:
+
 ## Agent plan
 
 Recommended agents:
@@ -56,15 +74,15 @@ Details:
 
 ## Risks
 
-List technical, security, data, deploy, or operational risks.
+List technical, security, data, deploy, testing, or operational risks.
 
 ## Validation plan
 
-What tests, checks, GitHub Actions, smoke tests, or manual validations are required?
+What RED/GREEN/REFACTOR evidence, replacement gates, tests, checks, GitHub Actions, smoke tests, or manual validations are required?
 
 ## Documentation plan
 
-What docs, comments, README, runbook, or architecture notes must be updated?
+What docs, comments, README, runbook, architecture notes, specs, or validation evidence must be updated?
 
 ## Continuity notes
 
