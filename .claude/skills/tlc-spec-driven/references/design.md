@@ -48,7 +48,7 @@ Feature-local decisions stay in `design.md` only.
 
 ## Output: `.specs/features/[feature]/design.md`
 
-```markdown
+````markdown
 # [Feature] Design
 
 **Spec:** `.specs/features/[feature]/spec.md`
@@ -116,7 +116,7 @@ Document:
 | Decision | Choice | Rationale | Scope |
 | --- | --- | --- | --- |
 | [Decision] | [Choice] | [Reason] | feature/project |
-```
+````
 
 ## Approval gate
 
