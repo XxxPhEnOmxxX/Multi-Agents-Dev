@@ -30,6 +30,7 @@ Principles:
 3. Use skills for repeatable practices invoked on demand.
 4. Use guides and templates for project/feature planning without bloating `CLAUDE.md`.
 5. Use `AGENTS.md` only as a thin Codex adapter, not a duplicate of `.claude/`.
+6. Separate test strategy, TDD execution, and spec-driven feature delivery instead of duplicating them.
 
 ---
 
@@ -74,12 +75,12 @@ The template keeps the number of agents stable. Add a new agent only when a proj
 
 | Agent | Role | Default tier |
 | --- | --- | --- |
-| `software-architect` | Architecture, boundaries, trade-offs, DDD, Clean Architecture, Hexagonal Architecture, CQRS. | Review/planning |
-| `backend-specialist` | APIs, services, validation, persistence, jobs, integrations, backend tests. | Implementation |
-| `frontend-specialist` | UI, UX, responsive behavior, accessibility, design systems, frontend review. | Implementation |
-| `security-engineer` | Defensive security review, threat modeling, auth, secrets, sensitive data, release risk. | Review/planning |
-| `qa-engineer` | Test strategy, acceptance criteria, CI diagnosis, regression analysis, release readiness. | Review/planning |
-| `devops-engineer` | Infrastructure, cloud/VPS/bare metal, containers, orchestration, CI/CD, networking, DNS/TLS, observability, backups, production ops. | Implementation |
+| `software-architect` | Architecture, boundaries, trade-offs, DDD, Clean Architecture, Hexagonal Architecture, CQRS, testability seams. | Review/planning |
+| `backend-specialist` | APIs, services, validation, persistence, jobs, integrations, backend tests, TDD implementation. | Implementation |
+| `frontend-specialist` | UI, UX, responsive behavior, accessibility, design systems, observable UI behavior. | Implementation |
+| `security-engineer` | Defensive security review, threat modeling, auth, secrets, sensitive data, regression protection. | Review/planning |
+| `qa-engineer` | Test strategy, acceptance criteria, TDD evidence review, CI diagnosis, regression analysis, release readiness. | Review/planning |
+| `devops-engineer` | Infrastructure, cloud/VPS/bare metal, containers, orchestration, CI/CD, networking, DNS/TLS, observability, backups, production ops, testable automation. | Implementation |
 
 ---
 
@@ -89,7 +90,7 @@ Each agent preloads only one primary operational skill. Architecture, practice, 
 
 | Skill | Purpose |
 | --- | --- |
-| `orchestrating-agents` | Task intake, issue strategy, delegation, PR flow, permission gates, continuity notes. |
+| `orchestrating-agents` | Task intake, issue strategy, delegation, development-method routing, PR flow, permission gates, continuity notes. |
 | `smart-dispatch` | Model/task routing and choosing the smallest useful agent team. |
 | `architecting-systems` | System architecture, trade-offs, module boundaries, migrations, runtime views. |
 | `building-backend-apis` | Backend APIs, services, validation, persistence, integrations, jobs. |
@@ -103,8 +104,19 @@ Each agent preloads only one primary operational skill. Architecture, practice, 
 | `cqrs` | Command/query separation and read/write flow design. |
 | `code-quality` | Maintainability, naming, cohesion, error handling, type safety. |
 | `security-by-design` | Auth, permissions, secrets, validation, logging, sensitive data boundaries. |
-| `testing-strategy` | Tests for domain rules, use cases, handlers, adapters, security, regressions. |
+| `testing-strategy` | Selecting test scope, test types, fixtures, doubles, and risk coverage. |
+| `test-driven-development` | Implementing observable behavior, bug fixes, contracts, and protected refactors through RED/GREEN/REFACTOR or an explicit replacement mode. |
 | `tlc-spec-driven` | Spec-driven feature delivery with requirements, design, task breakdown, gates, `.specs/` continuity, independent validation, and lessons. |
+
+### How testing practices fit together
+
+```txt
+testing-strategy -> choose what and where to test
+tlc-spec-driven -> specify, design, task, execute, and verify the feature
+test-driven-development -> drive each applicable behavior slice through the selected mode
+```
+
+TDD is not a separate agent and is not forced onto documentation, visual-only changes, generated artifacts, or simple declarative configuration. Those changes still require explicit validation.
 
 ---
 
@@ -131,12 +143,14 @@ Recommended behavior:
 
 1. Start with the main orchestrator.
 2. Use `smart-dispatch` to choose the smallest useful agent team.
-3. Use `software-architect` first for high-impact architecture decisions.
+3. Use `software-architect` first for high-impact architecture or testability decisions.
 4. Use `tlc-spec-driven` when a feature needs traceable specification, task breakdown, atomic implementation, validation, UAT, or resume/pause continuity.
-5. Delegate implementation to backend, frontend, or DevOps agents.
-6. Use QA and security agents as reviewers when risk justifies it.
-7. Keep evidence in the issue or PR.
-8. Do not merge without validation.
+5. Use `testing-strategy` when test scope or test level is unclear.
+6. Use `test-driven-development` for observable behavior, reproducible bugs, adapter contracts, and protected refactors.
+7. Delegate implementation to backend, frontend, or DevOps agents.
+8. Use QA and security agents as independent reviewers when risk justifies it.
+9. Keep RED/GREEN/REFACTOR or replacement-gate evidence in the task, issue, `.specs`, or PR.
+10. Do not merge without validation.
 
 ---
 
@@ -164,7 +178,7 @@ Good candidates:
 
 - universal software engineering roles;
 - reusable architecture practices;
-- security, testing, infrastructure, and quality practices;
+- security, testing, TDD, infrastructure, and quality practices;
 - generic GitHub issue and PR workflow;
 - generic context economy rules;
 - generic agent and skill governance;
@@ -224,6 +238,7 @@ Before merging changes to this template, check:
 - Does any agent preload more than one primary skill?
 - Did tool permissions become broader than necessary?
 - Should this be a skill instead of an agent?
+- Does it duplicate testing-strategy, test-driven-development, or tlc-spec-driven responsibilities?
 - Should this be a guide/template/reference instead of CLAUDE.md content?
 - Are project-specific examples avoided or clearly marked?
 - Is the PR validation evidence documented?
