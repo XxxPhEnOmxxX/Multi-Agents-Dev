@@ -1,6 +1,6 @@
 ---
 name: testing-strategy
-description: Use this skill when designing test scope, test types, fixtures, and risk coverage for domain rules, use cases, commands, queries, adapters, mappers, security checks, and regressions. Use `test-driven-development` separately when implementation must follow RED, GREEN, and REFACTOR.
+description: Use this skill when designing test scope, test types, fixtures, risk coverage, module ownership, and test placement for domain rules, use cases, commands, queries, adapters, mappers, security checks, and regressions. Use `test-driven-development` separately when implementation must follow RED, GREEN, and REFACTOR.
 ---
 
 # Testing Strategy
@@ -10,6 +10,18 @@ description: Use this skill when designing test scope, test types, fixtures, and
 Prove behavior with the narrowest useful test and increase coverage where risk is highest.
 
 This skill decides **what and where to test**. Use `test-driven-development` to control **when tests and production code are written** during implementation.
+
+## Mandatory Module Ownership
+
+Every automated test source file must have an explicit owning module and live under that module's test root, normally:
+
+```txt
+src/modules/[module]/tests/
+```
+
+Read `references/module-test-ownership.md` whenever planning test locations, handling cross-module tests, adapting a legacy project, or deciding whether a root-level test artifact is acceptable.
+
+The base template defines only the module-local `tests/` root. Do not impose global internal subfolders. Plan the internal organization for each module when its tests are designed, based on the application, framework, test boundaries, fixtures, doubles, and commands.
 
 ## Test Priority
 
@@ -33,6 +45,9 @@ This skill decides **what and where to test**. Use `test-driven-development` to 
 - Prefer deterministic tests over timing-dependent tests.
 - Choose the narrowest test that can prove the approved behavior.
 - Avoid duplicating the same business rule at every layer.
+- Record the owning module, module test root, planned internal path, and run command before creating automated test files.
+- Cross-module tests require an explicit owning or composition module.
+- Do not use a generic root-level test directory as a shortcut for unresolved ownership.
 
 ## TDD Routing
 
@@ -52,9 +67,12 @@ After selecting test scope:
 
 ## Expected Output
 
+- Owning module and module test root.
+- Planned internal test path and rationale.
 - Test scope and level.
 - Test cases and edge cases.
 - Required fixtures and test doubles.
+- Cross-module scope and owner, when applicable.
 - TDD applicability mode.
 - Verification command.
 - Remaining risk if full verification cannot run.

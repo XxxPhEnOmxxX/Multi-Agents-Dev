@@ -22,6 +22,8 @@ Rules:
 - Use one task per branch/PR when possible.
 - Keep changes scoped and reviewable.
 - Classify behavior changes before coding; use `test-driven-development` for RED/GREEN/REFACTOR and record the selected mode.
+- Every automated test source file must have an owning module and live under that module's `tests/` root; define the internal path during test planning.
+- Do not create a generic root-level automated-test directory to avoid resolving module ownership.
 - Use explicit verification gates for documentation, visual-only work, generated artifacts, and declarative changes where TDD adds no useful signal.
 - Do not access secrets, production data, private keys, customer data, or real credentials without explicit approval.
 - Do not run destructive commands without explicit approval.
@@ -101,7 +103,7 @@ Use roles as responsibilities. Do not invent new agents unless a project clone d
 | `backend-specialist` | backend APIs, services, domain/application code, persistence, integrations, TDD implementation |
 | `frontend-specialist` | UI, UX flows, frontend state, accessibility, API integration, behavioral UI tests |
 | `security-engineer` | auth, permissions, secrets, privacy, threat modeling, security regression review |
-| `qa-engineer` | tests, acceptance criteria, CI, validation evidence, independent TDD evidence review |
+| `qa-engineer` | tests, acceptance criteria, CI, validation evidence, independent TDD and test-placement review |
 | `devops-engineer` | CI/CD, runtime, Docker, deploy, observability, backups, testable automation and verification gates |
 
 Use the smallest useful set of agents.
@@ -126,6 +128,8 @@ End each task with:
 ## What Changed
 
 ## What Did Not Change
+
+## Module Test Ownership
 
 ## TDD, Tests and Gates
 

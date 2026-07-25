@@ -7,6 +7,13 @@
 | Requirement | Status | Evidence |
 | --- | --- | --- |
 
+## Module Test Ownership
+
+| Test / Task | Owning Module | Module Test Root | Actual Path | Internal Path Approved? | Cross-Module Scope | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+
+Placement is valid only when every automated test source file is inside its owning module's `tests/` root and follows the internal structure approved during module/feature test planning.
+
 ## Gates Executed
 
 | Gate | Command | Result | Evidence |
@@ -14,8 +21,8 @@
 
 ## Tests Added or Updated
 
-| Test | Type | Purpose |
-| --- | --- | --- |
+| Test | Owning Module | Path | Type | Purpose |
+| --- | --- | --- | --- | --- |
 
 ## Manual Validation
 

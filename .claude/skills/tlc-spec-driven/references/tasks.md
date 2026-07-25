@@ -4,7 +4,7 @@
 
 Break an approved spec/design into granular, sequential, independently verifiable behavior slices or explicit non-behavioral changes.
 
-Skip this phase when the feature has three or fewer obvious implementation steps. In that case, Execute must still list inline atomic steps, TDD modes, and gates before writing code.
+Skip this phase when the feature has three or fewer obvious implementation steps. In that case, Execute must still list inline atomic steps, TDD modes, module test ownership, planned test paths, and gates before writing code.
 
 ## Task rule
 
@@ -20,7 +20,7 @@ A task should usually deliver one independently observable behavior or contract,
 
 A component, function, endpoint, migration, adapter, or file may be the implementation location, but it is not a sufficient task boundary by itself when multiple behaviors can be sliced independently.
 
-Avoid vague tasks like `implement auth`, `create dashboard`, or `write tests`. Split them until each task has a clear behavior, development method, done condition, and gate.
+Avoid vague tasks like `implement auth`, `create dashboard`, or `write tests`. Split them until each task has a clear behavior, development method, owning module, test location, done condition, and gate.
 
 ## Process
 
@@ -29,11 +29,26 @@ Avoid vague tasks like `implement auth`, `create dashboard`, or `write tests`. S
 3. Generate a Test Coverage Matrix.
 4. Generate Gate Check Commands.
 5. Map each acceptance criterion and edge case to a behavior slice.
-6. Classify each task as `required`, `regression-first`, `characterization-first`, `contract-first`, `verification-first`, or `exempt`.
-7. Define the first test and expected RED, or the replacement gate and rationale.
-8. Define dependencies.
-9. Group tasks into ordered phases.
-10. Validate granularity, dependencies, test co-location, and TDD applicability before approval.
+6. Identify the owning module and module test root for every automated test.
+7. Define the internal test path only from the module's approved pattern or the current test-planning needs.
+8. For cross-module behavior, record the owning or composition module and all modules exercised.
+9. Classify each task as `required`, `regression-first`, `characterization-first`, `contract-first`, `verification-first`, or `exempt`.
+10. Define the first test and expected RED, or the replacement gate and rationale.
+11. Define dependencies.
+12. Group tasks into ordered phases.
+13. Validate granularity, dependencies, module test ownership, test placement, and TDD applicability before approval.
+
+## Mandatory test placement
+
+Automated test source files must live under the owning module's test root, normally:
+
+```txt
+src/modules/[module]/tests/
+```
+
+The task plan must not invent a universal internal tree below `tests/`. It records the exact internal path justified for this module and feature.
+
+Do not use a generic root-level automated-test directory for tests with unresolved or cross-module ownership.
 
 ## Test Coverage Matrix
 
@@ -42,14 +57,14 @@ Every task that creates or changes observable behavior must include its tests an
 ```markdown
 ## Test Coverage Matrix
 
-| Behavior / code layer | Required test type | Coverage expectation | TDD mode | Location pattern | Run command |
-| --- | --- | --- | --- | --- | --- |
-| Domain / business logic | unit | ACs, invariants, transitions, and edge cases | required/regression-first | [project pattern] | [command] |
-| Application / handler | unit/integration | outcomes, failures, authorization, side effects | required/regression-first | [project pattern] | [command] |
-| API / UI behavior | integration/component/e2e | user-visible contract and error states | required | [project pattern] | [command] |
-| Repository / adapter | integration/contract/unit | translation, key paths, failures, compatibility | contract-first | [project pattern] | [command] |
-| Legacy refactor | characterization/unit/integration | approved behavior remains stable | characterization-first | [project pattern] | [command] |
-| Config / schema / entity without behavior | none/build | explicit validation gate | verification-first/exempt | [project pattern] | [command] |
+| Behavior / code layer | Owning module | Module test root | Planned internal path | Required test type | Coverage expectation | TDD mode | Run command |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Domain / business logic | [module] | `[module-root]/[module]/tests/` | [planned path] | unit | ACs, invariants, transitions, and edge cases | required/regression-first | [command] |
+| Application / handler | [module] | `[module-root]/[module]/tests/` | [planned path] | unit/integration | outcomes, failures, authorization, side effects | required/regression-first | [command] |
+| API / UI behavior | [module] | `[module-root]/[module]/tests/` | [planned path] | integration/component/e2e | user-visible contract and error states | required | [command] |
+| Repository / adapter | [module] | `[module-root]/[module]/tests/` | [planned path] | integration/contract/unit | translation, key paths, failures, compatibility | contract-first | [command] |
+| Legacy refactor | [module] | `[module-root]/[module]/tests/` | [planned path] | characterization/unit/integration | approved behavior remains stable | characterization-first | [command] |
+| Config / schema / entity without behavior | [owner or N/A] | [test root or N/A] | [path or N/A] | none/build | explicit validation gate | verification-first/exempt | [command] |
 ```
 
 ## Gate Check Commands
@@ -78,7 +93,7 @@ Do not invent commands. Discover them from the repository or ask the user when t
 
 ## Test Coverage Matrix
 
-[Generated from project conventions, design testability seams, and spec.]
+[Generated from project conventions, module test ownership, design testability seams, and spec.]
 
 ## Gate Check Commands
 
@@ -100,7 +115,11 @@ T4 -> T5 -> T6
 
 **Behavior:** [observable outcome or explicit non-behavioral change]
 **What:** [exact deliverable]
-**Where:** `path/to/file`
+**Where:** `path/to/production/file`
+**Owning module:** [module]
+**Module test root:** `[module-root]/[module]/tests/`
+**Planned test path:** `[module test root]/[internally planned path]` | N/A
+**Cross-module scope:** [modules exercised or none]
 **Depends on:** None | T[N]
 **Reuses:** [existing code/pattern]
 **Requirement:** FEAT-01
@@ -116,6 +135,8 @@ T4 -> T5 -> T6
 **Done when:**
 
 - [ ] [binary behavior criterion]
+- [ ] Automated test files are inside the owning module's `tests/` root
+- [ ] Planned internal test path matches the approved design or existing module pattern
 - [ ] Valid RED/characterization/contract evidence or documented replacement gate
 - [ ] GREEN and relevant regression gate pass
 - [ ] Test count has no silent deletion or skip
@@ -142,11 +163,11 @@ Before showing tasks as ready, produce these checks:
 | --- | --- | --- | --- |
 | T2 | T1 | T1 -> T2 | match |
 
-### Test Co-location Validation
+### Module Test Ownership Validation
 
-| Task | Code layer | Matrix requires | Task says | Status |
-| --- | --- | --- | --- | --- |
-| T1 | service | unit | unit | ok |
+| Task | Owning module | Module test root | Planned test path inside root? | Cross-module owner resolved? | Status |
+| --- | --- | --- | --- | --- | --- |
+| T1 | [module] | `[module-root]/[module]/tests/` | yes | yes/N/A | ok |
 
 ### TDD Applicability Validation
 

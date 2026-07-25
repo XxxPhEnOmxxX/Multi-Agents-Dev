@@ -2,13 +2,13 @@
 
 ## Goal
 
-Verify that the implementation satisfies the spec, used an appropriate development method, has meaningful tests or replacement gates, and remains inside scope.
+Verify that the implementation satisfies the spec, used an appropriate development method, keeps automated tests inside their owning modules, has meaningful tests or replacement gates, and remains inside scope.
 
 Validation is part of Execute. It is not optional after the final task.
 
 ## Verification levels
 
-1. **Per-task verification:** implementer checks each task and records TDD or replacement-gate evidence before commit.
+1. **Per-task verification:** implementer checks each task and records module ownership, test placement, TDD, or replacement-gate evidence before commit.
 2. **Feature-level validation:** independent verifier checks the complete feature after the final task.
 3. **Interactive UAT:** only for user-facing behavior where human judgment matters.
 
@@ -19,7 +19,7 @@ The verifier must be fresh relative to the author of the implementation.
 The verifier receives:
 
 - `spec.md` as source of truth;
-- `design.md` testability decisions when it exists;
+- `design.md` module ownership and testability decisions when it exists;
 - `tasks.md` if it exists;
 - commit range or feature branch diff;
 - test files and TDD/replacement-gate evidence in scope;
@@ -32,16 +32,36 @@ The verifier does **not** fix code. It reports gaps and creates fix-task recomme
 1. Confirm all tasks are complete or identify partial/blocking items.
 2. Run the build-level gate command from `tasks.md` or discovered project commands.
 3. Re-derive acceptance criteria coverage from the spec.
-4. Review each task's TDD applicability classification.
-5. For TDD modes, confirm initial evidence is valid: RED failed for the intended reason, characterization protected approved behavior, or the contract test exposed incompatibility.
-6. For verification-first or exempt tasks, confirm the rationale and replacement gate are adequate.
-7. Apply evidence-or-zero: no `file:line` assertion or explicit replacement gate means not covered.
-8. Confirm asserted values match spec-defined expected outcomes.
-9. Check edge cases and meaningful failure paths.
-10. Run a discrimination sensor in scratch state when safe and useful.
-11. Check coding principles, architecture boundaries, and scope boundaries.
-12. Write `validation.md`.
-13. Distill lessons if the validation found grounded failures.
+4. Confirm every automated test has an explicit owning module.
+5. Confirm every automated test source file is inside that module's `tests/` root.
+6. Confirm internal test paths follow the approved feature plan or an existing approved module pattern.
+7. Confirm cross-module tests have a documented owning or composition module and list the modules exercised.
+8. Reject generic root-level automated-test source placement used to avoid resolving ownership.
+9. Review each task's TDD applicability classification.
+10. For TDD modes, confirm initial evidence is valid: RED failed for the intended reason, characterization protected approved behavior, or the contract test exposed incompatibility.
+11. For verification-first or exempt tasks, confirm the rationale and replacement gate are adequate.
+12. Apply evidence-or-zero: no `file:line` assertion or explicit replacement gate means not covered.
+13. Confirm asserted values match spec-defined expected outcomes.
+14. Check edge cases and meaningful failure paths.
+15. Run a discrimination sensor in scratch state when safe and useful.
+16. Check coding principles, architecture boundaries, module boundaries, and scope boundaries.
+17. Write `validation.md`.
+18. Distill lessons if the validation found grounded failures.
+
+## Module test ownership review
+
+The independent verifier checks:
+
+```txt
+- Does each automated test identify one owning module?
+- Is the test source path inside that module's tests/ root?
+- Was the internal path planned for this module or inherited from an approved module convention?
+- Do cross-module tests have an explicit owning or composition module?
+- Are root-level files limited to runner configuration, setup, reports, or generated artifacts when needed?
+- Was a generic root test directory introduced as a shortcut?
+```
+
+A placement failure blocks readiness even when the tests pass.
 
 ## TDD evidence review
 
@@ -102,6 +122,12 @@ Write `.specs/features/[feature]/validation.md`:
 | --- | --- | --- |
 | T1 | done | - |
 
+## Module Test Ownership
+
+| Test / task | Owning module | Module test root | Actual path | Internal path approved? | Cross-module scope | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1 | [module] | `[module-root]/[module]/tests/` | `path` | yes/no | [modules or none] | pass/gap |
+
 ## Development Method Evidence
 
 | Task | Selected mode | Initial evidence | GREEN / replacement gate | Refactor/final gate | Result |
@@ -142,6 +168,7 @@ Write `.specs/features/[feature]/validation.md`:
 | Surgical changes | pass/fail |
 | No scope creep | pass/fail |
 | Tests map to spec | pass/fail |
+| Tests live inside owning modules | pass/fail |
 | Architecture-friendly seams and doubles | pass/fail |
 
 ## Fix Plans
@@ -152,6 +179,7 @@ Write `.specs/features/[feature]/validation.md`:
 
 **Overall:** Ready | Issues | Not Ready
 **Spec check:** [N/N]
+**Module ownership check:** [N/N]
 **Development method check:** [N/N]
 **Gate:** [passed/failed]
 **Sensor:** [N/N killed]
@@ -164,6 +192,7 @@ Return a compact result:
 ```txt
 Validation: [feature] — PASS/FAIL
 Spec-anchored check:
+Module test ownership check:
 TDD / replacement-gate check:
 Gate:
 Sensor:
