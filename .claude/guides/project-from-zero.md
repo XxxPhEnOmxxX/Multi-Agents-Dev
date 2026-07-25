@@ -2,136 +2,120 @@
 
 ## Purpose
 
-Use this guide when starting a software project from a raw idea.
-
-The guide is intentionally short. Detailed fill-in files live in `.claude/templates/project/` and should be opened only when needed.
-
-Do **not** implement functional code while using this guide.
-
----
-
-## Context Budget Rule
-
-This guide is on demand.
-
-Do not import it into `.claude/CLAUDE.md`.
-
-Use the smallest useful set of templates. Do not load every project template for small projects.
-
----
+Use this on-demand guide when starting a software project from a raw idea. Open only the project templates required by the actual scope. Do not implement production code during project inception.
 
 ## Flow
 
 ```txt
 idea
--> project brief
--> product vision
+-> project brief and product vision
 -> business rules
 -> conceptual architecture
 -> technical architecture
 -> domain model
 -> UI/UX flows
--> integrations
--> security model
+-> integrations and security model
 -> feature roadmap
--> STATE.md handoff
--> feature specs
--> implementation
+-> STATE/lessons continuity
+-> feature planning
+-> mandatory code workflow
 ```
 
----
+## Relationship to Delivery
 
-## Agent and Skill Routing
+```txt
+project guide + selected templates -> project decisions and artifacts
+feature-planning guide + selected templates -> feature artifacts
+orchestrating-agents -> issue, routing, branch, implementation, draft PR, reviews, CI, merge, closure
+```
 
-Use the smallest useful team.
+Planning guides do not replace the mandatory code lifecycle.
+
+## Agent and Practice Routing
+
+Use the smallest useful team and let the orchestrator choose model classes/escalation.
 
 | Work | Usually Use |
 | --- | --- |
-| Product goal and scope | Orchestrator; optional product-owner role only in project clones that define it |
-| Conceptual architecture | `software-architect` |
-| Domain model and business rules | `software-architect` + `ddd-modeling` |
-| Technical architecture | `software-architect` + relevant practice skills |
-| Backend/API planning | `backend-specialist` |
-| UI/UX flows | `frontend-specialist` |
-| Security model | `security-engineer` |
-| Testing strategy and module test ownership | `qa-engineer` + `testing-strategy` |
-| Runtime/deploy model | `devops-engineer` |
-| Spec/task breakdown | `tlc-spec-driven` |
+| Product goal and scope | orchestrator; optional project-clone product role only when defined |
+| Conceptual architecture and trade-offs | `software-architect` |
+| Domain model/business rules | architect + `ddd-modeling` |
+| Layers, dependency direction, ports/adapters | architect + `clean-hexagonal-architecture` |
+| Commands/queries/read-write model | backend + `cqrs` |
+| Backend/API planning | backend specialist |
+| UI/UX flows | frontend specialist |
+| Preventive security model | architect/relevant specialist + `security-by-design` |
+| Independent Security review | security engineer when risk requires it |
+| Test architecture, module ownership, and placement | architect/relevant executor + `testing-strategy`; QA independently reviews evidence |
+| Runtime/deploy model | DevOps specialist |
+| Feature spec/task breakdown | `feature-planning.md` + selected feature templates |
 
-Do not summon all agents by default.
-
----
+Read `.claude/references/coding-principles.md` only when a material project-wide maintainability convention needs documentation.
 
 ## Project Templates
 
-Use these templates only as needed:
-
-| Template | Output File | Use When |
+| Template | Output | Use When |
 | --- | --- | --- |
-| `.claude/templates/project/PROJECT-BRIEF.md` | `.specs/PROJECT-BRIEF.md` | Define what the project is and who it serves. |
-| `.claude/templates/project/PRODUCT-VISION.md` | `.specs/PRODUCT-VISION.md` | Define MVP, future vision, and product value. |
-| `.claude/templates/project/BUSINESS-RULES.md` | `.specs/BUSINESS-RULES.md` | Capture rules, statuses, validations, and permissions. |
-| `.claude/templates/project/CONCEPTUAL-ARCHITECTURE.md` | `.specs/CONCEPTUAL-ARCHITECTURE.md` | Define modules, boundaries, ownership, and external systems. |
-| `.claude/templates/project/TECHNICAL-ARCHITECTURE.md` | `.specs/TECHNICAL-ARCHITECTURE.md` | Define stack, layers, dependency rules, module-owned test roots, testing, and deployment strategy. |
-| `.claude/templates/project/DOMAIN-MODEL.md` | `.specs/DOMAIN-MODEL.md` | Model domain language, entities, value objects, aggregates, and invariants. |
-| `.claude/templates/project/UI-UX-FLOWS.md` | `.specs/UI-UX-FLOWS.md` | Plan user journeys, screens, states, and permission-based UI behavior. |
-| `.claude/templates/project/INTEGRATIONS.md` | `.specs/INTEGRATIONS.md` | Define external systems, ports/adapters, failure behavior, and data ownership. |
-| `.claude/templates/project/SECURITY-MODEL.md` | `.specs/SECURITY-MODEL.md` | Define auth, authorization, sensitive data, audit, and threats. |
-| `.claude/templates/project/FEATURE-ROADMAP.md` | `.specs/FEATURE-ROADMAP.md` | Prioritize foundation, MVP core, integrations, and future work. |
-| `.claude/templates/project/STATE.md` | `.specs/STATE.md` | Make the project resumable across sessions and models. |
+| `PROJECT-BRIEF.md` | `.specs/PROJECT-BRIEF.md` | Define problem, users, constraints, and success |
+| `PRODUCT-VISION.md` | `.specs/PRODUCT-VISION.md` | Define MVP and future value |
+| `BUSINESS-RULES.md` | `.specs/BUSINESS-RULES.md` | Capture rules, states, validation, permissions |
+| `CONCEPTUAL-ARCHITECTURE.md` | `.specs/CONCEPTUAL-ARCHITECTURE.md` | Define modules, capabilities, ownership, external systems |
+| `TECHNICAL-ARCHITECTURE.md` | `.specs/TECHNICAL-ARCHITECTURE.md` | Define stack, layers/boundaries, tests, runtime, quality gates |
+| `DOMAIN-MODEL.md` | `.specs/DOMAIN-MODEL.md` | Define language, entities, values, aggregates, invariants |
+| `UI-UX-FLOWS.md` | `.specs/UI-UX-FLOWS.md` | Define journeys, screens, states, permissions |
+| `INTEGRATIONS.md` | `.specs/INTEGRATIONS.md` | Define ports/adapters, contracts, failures, ownership |
+| `SECURITY-MODEL.md` | `.specs/SECURITY-MODEL.md` | Define auth, authorization, sensitive data, audit, threats |
+| `FEATURE-ROADMAP.md` | `.specs/FEATURE-ROADMAP.md` | Prioritize foundation, MVP, integrations, future work |
+| `STATE.md` | `.specs/STATE.md` | Preserve decisions and resumable handoff |
 
-### Project-level test placement decision
+Use only needed templates. Small projects should not fill documents that add no decision value.
 
-The technical architecture must establish the module-local automated-test root:
+## Technical Architecture Gate
+
+Before feature implementation, define:
+
+```txt
+module/capability boundaries and data ownership
+layer and dependency rules
+ports/adapters and external translation
+public contracts and integration failure behavior
+security/trust boundaries
+runtime/deployment/observability/rollback model
+project commands and CI expectations
+module-local automated-test root
+architecture decision recording
+```
+
+The module test root is normally:
 
 ```txt
 [module-root]/[module]/tests/
 ```
 
-Do not define a universal internal tree below `tests/` during project inception. Feature or module test planning decides the internal organization when the real behaviors, framework, test boundaries, fixtures, doubles, and commands are known.
+Do not standardize a universal internal tree below `tests/` before real module behaviors and testing needs exist. Cross-module tests need an explicit initiating/composition owner, not a generic root directory.
 
-Cross-module tests must be assigned to an explicit owning or composition module instead of a generic root test directory.
+## Roadmap and Feature Transition
 
----
+Roadmap items should define value, dependencies, risk, and a clear candidate for feature planning. Do not treat a roadmap item as implementation-ready until `feature-planning.md` establishes the required outcomes, design, atomic tasks, tests, QA/Security/CI plan, and matching issue.
 
-## Learning Notes
+## STATE and Lessons
 
-This template is also for learning software development.
+Use `STATE.md` for current project decisions, phase, completed/in-progress/next work, issue/PR/branch/commit references, gates, and blockers.
 
-For important decisions, add short learning notes:
-
-```md
-## Learning Notes
-
-### Concept
-
-### Why It Matters
-
-### Common Mistake
-
-### How This Project Applies It
-```
-
-Keep learning notes short. Teach concepts only when they affect a real project decision.
-
----
+Record a reusable lesson only when it is grounded by real project evidence and likely to prevent repeated failure. Keep speculative advice out of global context.
 
 ## Completion Checklist
 
-Before moving to implementation, confirm:
-
 ```txt
-- Project problem is clear.
-- MVP is clear.
-- Business rules are documented.
-- Conceptual architecture is documented.
-- Technical architecture is documented.
-- Every module has a defined tests/ root for automated test ownership.
-- The template did not prematurely standardize internal test subfolders.
-- Cross-module test ownership has a decision rule.
-- Main flows are documented.
-- Security model exists.
-- Roadmap exists.
-- STATE.md can guide the next session.
-- No functional code was implemented during project inception.
+[ ] Problem, users, MVP, constraints, and success are clear
+[ ] Business rules and key states are documented
+[ ] Conceptual and technical architecture decisions exist
+[ ] Modules, data ownership, layers, ports/adapters, and trust boundaries are clear
+[ ] Module-owned tests/ roots and cross-module ownership rule are defined
+[ ] Internal test subfolders were not standardized prematurely
+[ ] Main UI/API/integration/runtime flows are understood
+[ ] Security, QA/CI, rollback, and operational model are planned
+[ ] Feature roadmap exists
+[ ] STATE can guide a new session without chat memory
+[ ] No production code was implemented during inception
 ```
