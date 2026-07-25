@@ -43,6 +43,20 @@
 | Action | Required Permission |
 | --- | --- |
 
+## Module Test Ownership
+
+| Behavior / criterion | Owning module | Module test root | Planned internal path | Cross-module scope |
+| --- | --- | --- | --- | --- |
+
+Mandatory rules:
+
+- Automated test source files live under the owning module's `tests/` root.
+- The base template does not define universal internal subfolders below `tests/`.
+- Choose the internal path during this planning step from the module's actual behaviors, test boundaries, framework, fixtures, doubles, and commands.
+- Reuse an approved module pattern when one exists.
+- Cross-module tests require an explicit owning or composition module.
+- Do not create a generic root-level automated-test directory to avoid deciding ownership.
+
 ## Testability Design
 
 | Behavior / criterion | Owning layer | Test boundary | Seam / double | TDD mode |
@@ -58,8 +72,8 @@ Document as applicable:
 
 ## Validation Strategy
 
-| Behavior / risk | Test or gate type | Command / evidence |
-| --- | --- | --- |
+| Behavior / risk | Test or gate type | Module-local path or evidence | Command |
+| --- | --- | --- | --- |
 
 ## Risks
 
