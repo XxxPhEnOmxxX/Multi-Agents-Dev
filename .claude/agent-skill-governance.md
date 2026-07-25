@@ -2,6 +2,7 @@
 
 Issue: #5
 Related delivery workflow: #12
+Related TDD practice: #18
 
 ## Purpose
 
@@ -57,7 +58,7 @@ A reusable skill should stay focused and should normally include:
 ```txt
 ---
 name: short-kebab-name
-description: Specific trigger phrase explaining when Claude should use this skill.
+description: Specific trigger phrase explaining what the skill does and when Claude should use it.
 ---
 
 # Skill Name
@@ -72,10 +73,12 @@ description: Specific trigger phrase explaining when Claude should use this skil
 Guidelines:
 
 - Keep the `description` specific because it drives automatic invocation.
+- Put the main use case near the start of the description.
 - Keep `SKILL.md` as the spine of the workflow, not a large manual.
 - Move long examples, templates, and references into supporting files when needed.
+- Reference supporting files from `SKILL.md` and explain when to read them.
 - Prefer one clear responsibility per skill.
-- Do not preload a skill in an agent unless the agent needs it on most runs.
+- Do not preload a skill in an agent unless the agent needs its full content on most runs.
 
 ## Spec-Driven Delivery Skill Rule
 
@@ -93,6 +96,28 @@ Keep these constraints:
 - Do not duplicate its detailed workflow in `.claude/CLAUDE.md`.
 - Keep `.specs/` artifacts project-local to the target project using the template.
 - Let `orchestrating-agents` continue to own issue, branch, PR, permission gates, and completion reporting.
+
+## TDD Practice Skill Rule
+
+`test-driven-development` is a reusable engineering practice, not a new agent, not a replacement for `testing-strategy`, and not a replacement for `tlc-spec-driven`.
+
+Use this separation:
+
+```txt
+testing-strategy -> choose what and where to test
+tlc-spec-driven -> specify, design, task, execute, and verify the feature
+test-driven-development -> order implementation through the selected TDD mode
+```
+
+Keep these constraints:
+
+- Keep the skill on demand; do not add it as a second preloaded skill to every agent.
+- Keep the detailed cycle and examples in the skill references, not in `CLAUDE.md`, `AGENTS.md`, or every agent file.
+- Executor agents own failing tests and production implementation.
+- Review/planning agents inspect applicability, testability, evidence, and risk without becoming implementation authors by default.
+- Require TDD for observable behavior, regression-first for reproducible bugs, characterization-first for unprotected legacy refactors, and contract-first for external boundaries.
+- Allow verification-first or an explicit exemption when no useful behavior-level test exists.
+- Keep the skill stack-neutral and project-neutral.
 
 ## Infrastructure Extension Rule
 
@@ -123,6 +148,7 @@ Before merging changes to the multi-agent template, verify:
 - Does any agent preload more than one primary skill?
 - Is a new agent truly a recurring role instead of a skill?
 - Is a new skill reusable across multiple project types?
+- Does the skill overlap an existing skill instead of defining a distinct responsibility?
 - Are tool permissions no broader than the agent needs?
 - Are domain-specific or platform-specific examples avoided or clearly marked as project-clone examples?
 - Are validation and rollback notes documented in the PR?
