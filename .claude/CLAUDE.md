@@ -25,7 +25,7 @@ hexagonal-architecture -> ports, adapters, gateways, external integrations
 cqrs -> command/query separation, read/write flows, idempotent commands
 code-quality -> maintainability, naming, cohesion, error handling
 security-by-design -> auth, permissions, secrets, validation, sensitive data
-testing-strategy -> test scope, test types, fixtures, and risk coverage
+testing-strategy -> test scope, module ownership, test placement, test types, fixtures, and risk coverage
 test-driven-development -> RED/GREEN/REFACTOR for observable behavior, regressions, contracts, and protected refactors
 ```
 
@@ -42,6 +42,7 @@ Use `.claude/agent-skill-governance.md` when changing the template's agent topol
 - Code changes must go through a branch and pull request.
 - Observable behavior changes must use test-driven-development unless an explicit verification-first or exempt mode is justified.
 - Bug fixes require a failing regression test before the fix when the defect is reproducible in an automated test.
+- Every automated test source file must have an owning module and live under that module's tests/ root; plan the internal path per module instead of using a generic root test folder.
 - Ask permission before accessing secrets, production, customer data, private keys, automation platform credentials, GitHub secrets, or destructive operations.
 - Prefer read-only inspection before production changes.
 - Validate with evidence before marking work complete.
@@ -59,6 +60,8 @@ Agents needed:
 Execution order:
 Issue/branch/PR plan:
 Behavior change:
+Owning module / module test root:
+Planned internal test path:
 TDD mode / expected RED:
 Validation plan:
 Permission gates:
@@ -104,6 +107,7 @@ PR:
 Agents used:
 Skills used:
 What changed:
+Module test ownership:
 TDD / validation evidence:
 Documentation updated:
 Risks remaining:
