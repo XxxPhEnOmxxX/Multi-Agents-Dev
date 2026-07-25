@@ -1,0 +1,4 @@
+{
+  "mode": "log",
+  "_comment": "mode: 'log' records what would be blocked without blocking anything (safe rollout default). Set to 'enforce' only after validating in a real session (see plan verification steps)."
+}
