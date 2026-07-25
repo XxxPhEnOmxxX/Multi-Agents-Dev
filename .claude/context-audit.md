@@ -1,7 +1,7 @@
 # Claude Code Context Audit
 
 Issue: #1  
-Related updates: #3, #5, #12, #14, #16, #18
+Related updates: #3, #5, #12, #14, #16, #18, #19
 
 ## Goal
 
@@ -28,6 +28,7 @@ The repository must support Claude Code, Codex-compatible workflows, and other c
 12. Keep fill-in documents as templates so models load only what they need.
 13. Keep full template documentation in reference files, not CLAUDE.md.
 14. Separate testing-strategy, test-driven-development, and tlc-spec-driven responsibilities.
+15. Keep the mandatory module test-root rule short in entrypoints and the detailed ownership policy on demand.
 ```
 
 ---
@@ -84,6 +85,7 @@ Reference documents not auto-loaded unless read:
 - .claude/agent-skill-governance.md
 - .claude/architecture-skill-matrix.md
 - .claude/context-audit.md
+- .claude/skills/testing-strategy/references/module-test-ownership.md
 ```
 
 ---
@@ -111,10 +113,11 @@ Do not duplicate detailed agent, skill, guide, or template behavior in `.claude/
 - minimal read order;
 - security and context-economy rules;
 - short TDD routing pointer;
+- short module-test ownership rule;
 - pointer to .claude/ files when needed.
 ```
 
-Detailed RED/GREEN/REFACTOR rules stay in `.claude/skills/test-driven-development/`. SDD integration details stay in `.claude/skills/tlc-spec-driven/references/`.
+Detailed RED/GREEN/REFACTOR rules stay in `.claude/skills/test-driven-development/`. Detailed module ownership and placement rules stay in `.claude/skills/testing-strategy/references/module-test-ownership.md`. SDD integration details stay in `.claude/skills/tlc-spec-driven/references/`.
 
 ---
 
@@ -145,15 +148,41 @@ test-driven-development
 tlc-spec-driven
 ```
 
-`testing-strategy` selects test scope, type, fixtures, doubles, and risk coverage.
+`testing-strategy` selects test scope, type, fixtures, doubles, risk coverage, owning module, and module-local test placement.
 
 `test-driven-development` controls implementation order for observable behavior and remains on demand because its detailed cycle and references are needed only during applicable implementation or evidence review.
 
 `tlc-spec-driven` remains on demand because it contains a full feature-delivery method with `.specs/`, references, validation, and lessons.
 
-No agent preloads `test-driven-development` as a second primary skill. Executor agents invoke it when implementing applicable behavior; review/planning agents invoke it only to inspect testability, applicability, and evidence.
+No agent preloads `test-driven-development` as a second primary skill. Executor agents invoke it when implementing applicable behavior; review/planning agents invoke it only to inspect testability, applicability, placement, and evidence.
 
 Project-specific skills should be added only when the repository has a concrete domain, vendor, platform, integration style, or team convention that needs repeatable guidance.
+
+---
+
+## Module Test Ownership Context Decision
+
+Keep one short global rule always visible:
+
+```txt
+every automated test source file -> one owning module -> that module's tests/ root
+```
+
+Load `.claude/skills/testing-strategy/references/module-test-ownership.md` only when:
+
+```txt
+- planning automated test locations;
+- deciding internal organization below a module test root;
+- handling cross-module tests;
+- adapting a legacy or non-modular project;
+- reviewing root-level test artifacts.
+```
+
+The base template must not preload or globally prescribe internal folders such as `unit/`, `integration/`, `contract/`, `fixtures/`, or `helpers/`. Feature/module planning chooses only the structure justified by the actual application and test boundaries.
+
+Cross-module automated tests must receive an explicit owning or composition module. A generic root-level automated-test directory is not an acceptable substitute for architecture ownership.
+
+Root-level runner configuration, setup, reports, and generated artifacts may exist when required by the toolchain; module-owned test source files remain inside their modules.
 
 ---
 
@@ -163,7 +192,7 @@ Use this context path:
 
 ```txt
 orchestrator classification
-  -> testing-strategy when scope is unclear
+  -> testing-strategy when scope, ownership, or placement is unclear
   -> test-driven-development for the selected implementation mode
   -> relevant specialist agent
   -> independent QA/security review when risk justifies it
@@ -174,10 +203,10 @@ Do not load TDD references for documentation, visual-only changes, generated art
 Within SDD, load only the phase reference being executed:
 
 ```txt
-design -> testability seams and boundaries
-tasks -> behavior slices, TDD modes, first evidence and gates
-implement -> selected TDD cycle or replacement gate
-validate -> independent evidence and adequacy review
+design -> module ownership, test roots, internal path decisions, testability seams and boundaries
+tasks -> behavior slices, module-local paths, TDD modes, first evidence and gates
+implement -> placement gate plus selected TDD cycle or replacement gate
+validate -> independent ownership, placement, evidence, and adequacy review
 ```
 
 ---
@@ -197,7 +226,7 @@ Use this split:
 .claude/templates/feature/            -> detailed feature files to create
 ```
 
-Feature design and task templates contain compact TDD fields so the method survives handoff without loading full skill references during planning.
+Project technical architecture defines the mandatory module-local `tests/` root but does not define its internal tree. Feature design and task templates contain compact ownership, path, and TDD fields so decisions survive handoff without loading full skill references during planning.
 
 ---
 
@@ -219,7 +248,7 @@ frontend-specialist
 devops-engineer
 ```
 
-TDD does not change permission tiers. Executor agents write tests and production code. Review/planning agents inspect evidence and recommend fixes unless explicitly reassigned in a project adaptation.
+Module test ownership and TDD do not change permission tiers. Executor agents write module-owned tests and production code. Review/planning agents inspect ownership, placement, evidence, and recommend fixes unless explicitly reassigned in a project adaptation.
 
 ---
 
@@ -238,8 +267,9 @@ AGENTS.md -> thin Codex adapter
 .claude/agent-skill-governance.md -> maintenance and extension rules
 .claude/architecture-skill-matrix.md -> agent, skill, and permission matrix
 .claude/context-audit.md -> context economy record
+.claude/skills/testing-strategy/references/module-test-ownership.md -> detailed module ownership and test placement rules
 .claude/skills/test-driven-development/references/ -> TDD applicability, cycle, evidence, doubles, and architecture
-.claude/skills/tlc-spec-driven/references/ -> spec-driven delivery details and TDD integration points
+.claude/skills/tlc-spec-driven/references/ -> spec-driven delivery details, module test ownership, and TDD integration points
 ```
 
 ---
@@ -250,14 +280,15 @@ AGENTS.md -> thin Codex adapter
 - Do not create AGENTS.md as a full duplicate of CLAUDE.md.
 - Keep AGENTS.md thin for Codex compatibility.
 - Do not add @ references from root CLAUDE.md unless absolutely necessary.
-- Do not put long checklists or the full TDD cycle in CLAUDE.md.
+- Do not put long checklists, the full TDD cycle, or detailed test-folder trees in CLAUDE.md.
 - Prefer skills/references/prompts/guides/templates for detailed behavior.
 - Keep project and feature guides short; move fill-in structures to templates.
 - Avoid prompt hooks unless the benefit clearly beats the extra API call cost.
 - Keep context audit updated when adding always-loaded files or changing the skill/agent topology.
 - Keep subagent preloaded skills minimal; use on-demand skills for specialized practice guidance.
 - Keep test-driven-development and tlc-spec-driven on demand; do not preload them globally.
-- Keep testing-strategy responsible for scope and test type, not implementation order.
+- Keep testing-strategy responsible for scope, module ownership, test placement, and test type, not implementation order.
+- Require module-local automated test roots without globally fixing their internal organization.
 - Keep the base template generic; add domain-specific skills only inside project adaptations.
 - Keep review/planning agents read-oriented unless a project adaptation explicitly changes their role.
 - Keep DevOps/infrastructure guidance generic; add Docker, Kubernetes, n8n, cloud, or vendor-specific detail only in project clones.
