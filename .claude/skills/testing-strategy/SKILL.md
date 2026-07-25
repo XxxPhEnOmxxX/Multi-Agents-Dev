@@ -1,78 +1,90 @@
 ---
 name: testing-strategy
-description: Use this skill when designing test scope, test types, fixtures, risk coverage, module ownership, and test placement for domain rules, use cases, commands, queries, adapters, mappers, security checks, and regressions. Use `test-driven-development` separately when implementation must follow RED, GREEN, and REFACTOR.
+description: Use when designing what, where, and how to test: scope, test level, fixtures, doubles, risk coverage, module ownership, and test placement for domain rules, use cases, commands, queries, adapters, mappers, security behavior, and regressions. Use `test-driven-development` separately for implementation order and `qa-github-actions` for independent evidence/CI/merge review.
 ---
 
 # Testing Strategy
 
 ## Purpose
 
-Prove behavior with the narrowest useful test and increase coverage where risk is highest.
+Choose the narrowest useful test that proves approved behavior and increase coverage where risk is highest.
 
-This skill decides **what and where to test**. Use `test-driven-development` to control **when tests and production code are written** during implementation.
+This skill owns **test design**:
+
+```txt
+what to test
+where the test belongs
+which level proves it
+which fixtures/doubles are justified
+which risks and edge cases need coverage
+```
+
+It does not own implementation order or final independent QA approval.
 
 ## Mandatory Module Ownership
 
-Every automated test source file must have an explicit owning module and live under that module's test root, normally:
+Every automated test source file has one owning module and lives under that module's test root, normally:
 
 ```txt
 src/modules/[module]/tests/
 ```
 
-Read `references/module-test-ownership.md` whenever planning test locations, handling cross-module tests, adapting a legacy project, or deciding whether a root-level test artifact is acceptable.
+Read `references/module-test-ownership.md` when planning locations, handling cross-module tests, adapting legacy structure, or deciding whether a root artifact is configuration or test source.
 
-The base template defines only the module-local `tests/` root. Do not impose global internal subfolders. Plan the internal organization for each module when its tests are designed, based on the application, framework, test boundaries, fixtures, doubles, and commands.
+The base template defines only the module-local `tests/` root. Internal folders are planned from the actual module, framework, boundaries, fixtures, doubles, and commands.
 
 ## Test Priority
 
-1. Domain invariants.
-2. Application use cases.
-3. Command handlers.
-4. Query handlers.
-5. Mappers and error mappers.
-6. Adapter contract behavior.
-7. API/interface behavior.
-8. End-to-end flows only for critical paths.
+1. Domain invariants and state transitions.
+2. Application use-case outcomes and failures.
+3. Commands, queries, authorization, and side effects.
+4. Mappers and error translation.
+5. Adapter/repository/protocol contracts.
+6. Interface/API/component behavior.
+7. End-to-end tests only for critical cross-boundary paths.
 
 ## Rules
 
-- Do not mock the domain.
-- Replace external systems behind ports with focused doubles.
-- Test unsupported capabilities explicitly.
-- Test failure paths, not only success paths.
-- Keep fixtures small and meaningful.
-- Use regression tests for fixed bugs.
+- Test approved behavior and contracts, not private implementation details.
+- Do not mock domain behavior.
+- Replace external systems behind ports with focused fakes, stubs, spies, or test servers.
+- Test failure paths and unsupported capabilities, not only success.
+- Keep fixtures small, explicit, and meaningful.
 - Prefer deterministic tests over timing-dependent tests.
-- Choose the narrowest test that can prove the approved behavior.
 - Avoid duplicating the same business rule at every layer.
-- Record the owning module, module test root, planned internal path, and run command before creating automated test files.
-- Cross-module tests require an explicit owning or composition module.
-- Do not use a generic root-level test directory as a shortcut for unresolved ownership.
+- Record owning module, test root, planned internal path, level, cases, and command before creating test files.
+- Cross-module tests require an explicit initiating or composition module.
+- Do not create a generic root test directory to avoid ownership decisions.
+- Reproducible defects require regression coverage when automation is useful.
 
-## TDD Routing
+## Development Method Routing
 
-After selecting test scope:
+After test scope is chosen:
 
-- new observable behavior -> invoke `test-driven-development` with `required`;
-- bug fix -> `regression-first`;
-- legacy refactor without coverage -> `characterization-first`;
-- adapter or protocol boundary -> `contract-first`;
-- non-behavioral configuration or infrastructure -> `verification-first`;
-- documentation or visual-only work -> explicit exemption and replacement gate.
+```txt
+new observable behavior -> test-driven-development: required
+reproducible bug -> regression-first
+legacy refactor without protection -> characterization-first
+adapter/protocol contract -> contract-first
+non-behavioral executable configuration -> verification-first
+documentation or visual-only work -> explicit exemption + replacement gate
+```
 
-## CQRS Test Guidance
+## QA Boundary
 
-- Commands: success, validation failure, invariant failure, authorization failure, required side effects, and idempotent retry when applicable.
-- Queries: shape, filters, permissions, empty state, pagination, and sorting.
+`qa-github-actions` independently checks whether acceptance criteria, test evidence, local gates, GitHub Actions, regression risk, and merge readiness are trustworthy. QA may identify a strategy gap and request this skill, but QA validation is not the same as designing the test suite.
 
 ## Expected Output
 
-- Owning module and module test root.
-- Planned internal test path and rationale.
-- Test scope and level.
-- Test cases and edge cases.
-- Required fixtures and test doubles.
-- Cross-module scope and owner, when applicable.
-- TDD applicability mode.
-- Verification command.
-- Remaining risk if full verification cannot run.
+```txt
+Behavior/criterion:
+Owning module and test root:
+Planned internal path:
+Test level and rationale:
+Cases and edge cases:
+Fixtures/doubles:
+Cross-module scope:
+TDD/replacement mode:
+Verification command:
+Remaining risk:
+```
