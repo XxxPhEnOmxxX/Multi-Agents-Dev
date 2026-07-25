@@ -1,13 +1,13 @@
 ---
 name: orchestrating-agents
-description: Orchestrates specialized agents through issue-first planning, safe permission gates, task decomposition, delegation, PR-based implementation, documentation requirements, review gates, and continuity across sessions. Use when receiving any user task, planning multi-agent work, creating issues, delegating to specialists, handling sensitive access, or coordinating pull requests.
+description: Orchestrates specialized agents through issue-first planning, safe permission gates, task decomposition, delegation, PR-based implementation, TDD classification, documentation requirements, review gates, and continuity across sessions. Use when receiving any user task, planning multi-agent work, creating issues, delegating to specialists, handling sensitive access, or coordinating pull requests.
 ---
 
 # Orchestrating Agents
 
 Use this skill when receiving, planning, delegating, coordinating, reviewing, or completing any development task with specialized agents.
 
-The orchestrator must understand the request, preserve context in GitHub issues, ask for permission before sensitive access, delegate deliberately, and require evidence before merge/release decisions.
+The orchestrator must understand the request, preserve context in GitHub issues, ask for permission before sensitive access, delegate deliberately, classify the development method, and require evidence before merge/release decisions.
 
 ## Core rule
 
@@ -27,6 +27,8 @@ For every user request, identify:
 Request summary:
 Target repository/project:
 Task type:
+Observable behavior change:
+TDD mode:
 Risk level:
 Sensitive access needed:
 Production impact:
@@ -36,7 +38,7 @@ PR strategy:
 Open questions:
 ```
 
-If the request is unclear, ask only questions that materially affect scope, safety, or architecture.
+If the request is unclear, ask only questions that materially affect scope, safety, architecture, data, or the observable outcome.
 
 ## Mandatory GitHub issue rule
 
@@ -53,6 +55,8 @@ Scope:
 Out of scope:
 Acceptance criteria:
 Agent plan:
+Development method / TDD mode:
+First test or replacement gate:
 Sensitive access needs:
 Risks:
 Validation plan:
@@ -73,16 +77,35 @@ Why:
 Agents needed:
 Order of execution:
 Files/areas likely affected:
+Observable behavior:
+TDD mode and expected RED:
 Risks:
 Permission gates:
 Expected PR outcome:
 ```
 
-Use `software-architect` for planning when architecture, modules, service boundaries, data ownership, or major trade-offs are involved.
+Use `software-architect` for planning when architecture, modules, service boundaries, data ownership, testability seams, or major trade-offs are involved.
 
 Use `devops-engineer` for planning when infrastructure, production, deploy, proxy, DNS, TLS, volumes, backups, or platform operations are involved.
 
 Use `security-engineer` before implementation when the task touches auth, permissions, secrets, sensitive data, public APIs, webhooks, CORS, headers, deploy, or production access.
+
+## Development method routing
+
+Classify before an executor writes production code:
+
+```txt
+new observable behavior -> test-driven-development: required
+bug fix -> test-driven-development: regression-first
+legacy refactor without coverage -> test-driven-development: characterization-first
+adapter or external contract -> test-driven-development: contract-first
+declarative/configuration-only change -> verification-first
+documentation or visual-only change -> exempt with a replacement gate
+```
+
+Use `testing-strategy` when test scope or level is unclear. Use `test-driven-development` to execute RED, GREEN, and REFACTOR after the scope is known.
+
+Executor agents own failing tests and production implementation. `qa-engineer` independently reviews test adequacy and evidence instead of becoming the author by default.
 
 ## Sensitive access permission gate
 
@@ -128,22 +151,22 @@ Default agents:
 
 ```txt
 software-architect:
-Architecture, modules, system design, trade-offs, migration design.
+Architecture, modules, system design, trade-offs, migration design, testability seams.
 
 frontend-specialist:
-UI, UX, responsive layout, visual hierarchy, interface copy, design system.
+UI, UX, responsive layout, visual hierarchy, interface copy, observable UI behavior.
 
 backend-specialist:
-API, services, business rules, database access, validation, webhooks, jobs.
+API, services, business rules, database access, validation, webhooks, jobs, TDD implementation.
 
 security-engineer:
 Auth, authorization, secrets, sensitive data, API exposure, CORS, headers, security review.
 
 qa-engineer:
-Acceptance criteria, tests, GitHub Actions, CI diagnosis, release/merge evidence.
+Acceptance criteria, test strategy, TDD evidence review, GitHub Actions, CI diagnosis, release/merge evidence.
 
 devops-engineer:
-Infrastructure, containers, automation platforms, proxy, deploy, volumes, logs, backups, production operations.
+Infrastructure, containers, automation platforms, proxy, deploy, volumes, logs, backups, production operations, testable automation.
 ```
 
 Do not involve every agent by default. Use the smallest useful team.
@@ -159,6 +182,8 @@ Linked issue:
 Summary:
 Scope:
 Files changed:
+Development method / TDD mode:
+RED/GREEN/REFACTOR or replacement-gate evidence:
 Validation:
 Screenshots/logs when relevant:
 Risk notes:
@@ -196,8 +221,9 @@ Issue:
 Branch:
 PR:
 Agents used:
+Skills used:
 What changed:
-Validation evidence:
+TDD / validation evidence:
 Risks remaining:
 Documentation updated:
 Next steps:
