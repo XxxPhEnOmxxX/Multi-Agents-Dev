@@ -1,242 +1,132 @@
 ---
 name: securing-apps
-description: Reviews application security and runs safe, authorized security checks for web apps, APIs, authentication, authorization, configuration, dependencies, containers, secrets, headers, CORS, logging, and deployment risk. Use when analyzing security posture, preparing a security review, testing a system you are authorized to assess, or validating fixes before release.
+description: Use for independent defensive Security review, authorized low-impact security checks, threat-surface assessment, finding severity, remediation validation, and release decisions. Use `security-by-design` earlier during architecture or implementation to prevent defects; do not invoke this full review for low-risk changes after triage finds no relevant security surface.
 ---
 
 # Securing Apps
 
-Use this skill to analyze and test the security of systems the user owns or is explicitly authorized to assess.
+## Purpose
 
-The goal is defensive: find realistic weaknesses, explain impact, recommend fixes, and provide safe validation evidence without causing disruption.
+Independently assess security risk, collect safe evidence, classify findings, recommend remediation, and validate fixes for systems the user owns or is authorized to assess.
 
-## Safety boundaries
+This skill is the Security review authority. It does not implement production fixes by default.
 
-Before any test, confirm scope.
+## Safety Boundaries
 
-Do not perform or suggest:
-
-```txt
-- testing systems without authorization;
-- credential theft, phishing, persistence, stealth, malware, or backdoors;
-- brute force, password spraying, or account takeover attempts;
-- destructive fuzzing, denial-of-service, or high-volume scanning;
-- data exfiltration beyond minimal proof of impact;
-- bypassing rate limits, WAFs, monitoring, or legal controls;
-- publishing sensitive findings without permission.
-```
-
-When in doubt, choose static review, local testing, or low-risk validation.
-
-## Required starting context
-
-Before testing, identify:
+Before active testing, confirm:
 
 ```txt
-System:
-Owner/authorization:
+System and owner/authorization:
 Environment: local / staging / production
-Allowed targets:
-Forbidden targets:
-Authentication method:
-User roles:
+Allowed and forbidden targets:
+Authentication and roles:
 Sensitive data involved:
 Acceptable test intensity:
 Rollback/contact plan:
 ```
 
-If the target is production, prefer read-only and low-impact tests.
+Prefer static review, local/staging checks, test accounts, and low-impact validation. Do not perform unauthorized testing, credential attacks, persistence, stealth, malware, destructive fuzzing, denial-of-service, broad data extraction, or attempts to bypass monitoring/legal controls.
 
-## Security review workflow
+## Review Workflow
 
-### 1. Map the attack surface
+### 1. Confirm Review Trigger
 
-Identify:
+Full review is normally required when the change affects:
+
+- authentication, sessions, tokens, or password flows;
+- authorization, roles, ownership, or admin actions;
+- secrets, credentials, sensitive/personal/payment data;
+- public APIs, webhooks, callbacks, uploads, CORS, or headers;
+- database queries, command execution, templates, redirects, or untrusted input;
+- dependencies with security impact;
+- logging, audit, or sensitive error handling;
+- infrastructure, exposed services, deployment, CI credentials, or production access.
+
+If none apply, record the triage result and do not run a deep review by habit.
+
+### 2. Map the Attack Surface
+
+Identify public routes/APIs, auth/session flows, roles, data ownership, uploads/downloads, webhooks, admin surfaces, queries, third-party integrations, exposed services, secrets/configuration, dependencies, logging, and deployment boundaries.
+
+### 3. Review Risk Areas
+
+Check the applicable areas:
 
 ```txt
-- public routes and APIs;
-- authentication and session flows;
-- user roles and authorization boundaries;
-- file upload/download paths;
-- webhooks and callbacks;
-- admin panels;
-- database access patterns;
-- third-party integrations;
-- exposed ports and services;
-- secrets and environment handling;
-- containers, reverse proxy, TLS, and deployment configuration.
+Authentication and session lifecycle
+Horizontal/vertical authorization and object ownership
+Server-side input validation and injection risk
+API methods, errors, pagination, rate limits, CORS, headers
+Frontend token/data exposure and unsafe rendering
+Secrets, environment files, logs, and build artifacts
+Dependency/runtime vulnerability risk
+Container/runtime/network privilege and public exposure
+Security logging, auditability, and detection
 ```
 
-### 2. Classify risk areas
+### 4. Choose Safe Evidence
 
-Review at least:
+Prefer:
 
-```txt
-Authentication:
-- login, logout, password reset, session expiry, token storage, MFA if present.
-
-Authorization:
-- horizontal access, vertical access, admin-only actions, object ownership checks.
-
-Input validation:
-- server-side validation, schema validation, type coercion, unexpected fields.
-
-Injection risk:
-- database queries, shell commands, templates, logs, redirects, headers.
-
-API security:
-- method handling, status codes, error shape, pagination, rate limits, CORS.
-
-Frontend security:
-- token exposure, unsafe HTML, open redirects, mixed content, sensitive data in client state.
-
-Configuration:
-- security headers, TLS assumptions, debug mode, CORS, cookies, proxy trust.
-
-Secrets:
-- .env, keys, tokens, credentials, service accounts, logs and build artifacts.
-
-Dependencies:
-- vulnerable packages, outdated runtimes, risky transitive dependencies.
-
-Infrastructure:
-- container privileges, exposed ports, volumes, network boundaries, root containers.
-
-Logging and audit:
-- security events, sensitive log leakage, traceability, admin actions.
-```
-
-### 3. Choose safe tests
-
-Prefer tests that are:
-
-```txt
-- authorized;
-- reproducible;
-- low-impact;
-- rate-limited;
-- scoped to local/staging when possible;
-- focused on proving risk without extracting real data.
-```
-
-Examples of safe validation types:
-
-```txt
-- static code review;
+- static code and configuration review;
 - dependency audit;
-- configuration review;
-- HTTP header inspection;
-- CORS preflight check;
-- auth/session behavior check with test accounts;
-- authorization check using owned test records;
-- input validation check using harmless malformed data;
+- secret scanning without exposing values;
+- HTTP header or CORS inspection;
+- auth/authorization checks with owned test records;
+- harmless invalid-input checks;
 - container/deployment configuration inspection;
-- secret scanning of repository history and current files.
-```
+- focused regression tests for confirmed defects.
 
-### 4. Report findings clearly
+Do not invent successful command results. Use project-supported commands and record limitations.
 
-For each finding, use:
+### 5. Report Findings
+
+For each finding:
 
 ```txt
 Title:
 Severity: critical / high / medium / low / info
-Area:
+Area and affected component:
 Evidence:
-Impact:
-Affected component:
+Impact/failure scenario:
 Safe reproduction summary:
 Recommended fix:
 Validation after fix:
 Residual risk:
 ```
 
-Do not include real secrets, tokens, customer data, or exploit-ready payload collections in the final report.
+Never include real secrets, tokens, customer data, or exploit-ready payload collections.
 
-### 5. Prioritize remediation
-
-Prioritize by:
+## Severity and Merge Effect
 
 ```txt
-1. Exposure to unauthenticated users
-2. Authentication/authorization bypass
-3. Sensitive data exposure
-4. Remote code or command execution risk
-5. Production misconfiguration
-6. Dependency with known exploitability
-7. Missing logs or weak detection
-8. Defense-in-depth improvements
+Critical -> immediate realistic compromise or control; blocks merge
+High -> privilege escalation, broken authorization, takeover path, major sensitive exposure; blocks merge
+Medium -> meaningful abuse path or important misconfiguration; remediate or explicitly accept risk
+Low -> hardening or limited-impact issue; may be tracked when non-blocking
+Info -> observation or future improvement
 ```
 
-## Severity guide
+Any corrective commit affecting the reviewed surface invalidates relevant evidence and requires repeated review on the current PR head SHA.
+
+## Role Boundary
+
+- `security-by-design` prevents defects during planning/implementation.
+- Executor agents implement fixes and regression tests.
+- `securing-apps` independently reviews, classifies, and validates.
+- `qa-github-actions` independently assesses overall acceptance/CI/merge readiness.
+
+## Output
 
 ```txt
-Critical:
-Unauthenticated control, sensitive data exposure at scale, code execution, credential compromise.
-
-High:
-Privilege escalation, broken authorization, account takeover path, sensitive admin function exposure.
-
-Medium:
-Important misconfiguration, weak validation, limited data exposure, missing protection with realistic abuse path.
-
-Low:
-Hardening issue, missing non-critical header, minor information disclosure, low-impact dependency.
-
-Info:
-Observation, best-practice improvement, documentation gap, future hardening.
-```
-
-## Validation commands
-
-Use commands that exist in the project. Do not invent successful results.
-
-Common examples:
-
-```bash
-git status
-git diff --stat
-git diff --check
-npm audit --audit-level=moderate
-npm run lint
-npm test
-npm run build
-pip-audit
-safety check
-pytest
-```
-
-Add platform-specific validation commands (for example, container config checks) only when the project uses that platform. See `references/safe-test-commands.md`.
-
-For HTTP checks, prefer low-impact requests and document exactly what was checked.
-
-## Output format
-
-When starting:
-
-```txt
-Security scope:
-Environment:
-Allowed tests:
-Forbidden tests:
-Main risk areas:
-Planned checks:
-Safety constraints:
-```
-
-When finishing:
-
-```txt
-Security review summary:
+Security review result:
+Authorization/environment:
+Reviewed head SHA:
+Attack surface reviewed:
 Findings by severity:
-Evidence collected:
-Tests executed:
-Fixes recommended:
-Validation plan:
-Risks that remain:
+Evidence/tests executed:
+Fixes required:
+Validation after fixes:
+Merge effect:
+Residual risks:
 ```
-
-## References
-
-- Security checklist: `references/security-checklist.md`
-- Safe test commands: `references/safe-test-commands.md`
-- Report example: `examples/security-review-report.md`
