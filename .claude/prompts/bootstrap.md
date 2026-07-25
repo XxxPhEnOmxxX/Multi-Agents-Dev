@@ -2,18 +2,11 @@
 
 ## Purpose
 
-This file defines the standard bootstrap policy for starting, resuming, reviewing, or handing off work in a multi-agent LLM development structure.
-
-It exists to make development:
-
-- traceable;
-- secure;
-- architecture-aligned;
-- testable;
-- reviewable;
-- resumable across sessions and models.
+Define the standard policy for starting, resuming, reviewing, reconciling, implementing, or handing off work in a multi-agent development repository.
 
 The repository is the source of truth. Chat memory is temporary.
+
+This prompt is on demand. Keep `.claude/CLAUDE.md` and `AGENTS.md` concise.
 
 ---
 
@@ -21,520 +14,385 @@ The repository is the source of truth. Chat memory is temporary.
 
 Do not start by coding.
 
-Every new LLM session must first rebuild project context from the repository, identify the exact work unit, verify the current state, and only then act.
+Every session first rebuilds the smallest useful repository context, identifies the exact work unit and workflow state, verifies branch/issue/PR status, and only then acts.
 
-Default flow:
+For every implementation or alteration of code, load and follow:
 
 ```txt
-read context -> inspect state -> choose task -> plan -> issue -> branch -> change -> validate -> commit -> PR -> handoff
+.claude/skills/orchestrating-agents/references/mandatory-code-change-workflow.md
 ```
+
+Compact lifecycle:
+
+```txt
+classify -> feasibility -> issue -> plan -> linked branch -> atomic execution
+-> local gates -> push + draft PR -> mandatory QA -> risk-based Security
+-> GitHub Actions -> corrections/revalidation -> final PR docs -> merge gate
+-> merge -> confirm issue closure -> handoff + branch cleanup
+```
+
+No code-change session is complete merely because code, commits, or a PR exist.
 
 ---
 
 ## Source of Truth Order
 
-Read these files first when they exist:
+Read only what the session needs, in this order when present:
 
 ```txt
-.claude/CLAUDE.md
 AGENTS.md
-PROMPT.md
+.claude/CLAUDE.md
+.claude/skills/orchestrating-agents/references/mandatory-code-change-workflow.md
 README.md
 .specs/STATE.md
 .specs/PROJECT-SCAN.md
 .specs/FEATURE-ROADMAP.md
 .specs/NEXT-SESSIONS.md
 .specs/PROMPT-NEXT-IMPLEMENTATION.md
-docs/adr/
+.github/ISSUE_TEMPLATE/task.md
+.github/PULL_REQUEST_TEMPLATE.md
 .github/workflows/
-package.json
+package/project manifests
 .env.example
+docs/adr/
 ```
 
-For a specific feature, also read:
+For a specific feature, read only the needed files:
 
 ```txt
+.specs/features/[feature]/context.md
 .specs/features/[feature]/spec.md
 .specs/features/[feature]/design.md
 .specs/features/[feature]/tasks.md
-.specs/features/[feature]/context.md
 .specs/features/[feature]/validation.md
 ```
 
-If a file does not exist, register it as a gap. Do not invent project facts.
+If a file does not exist, record the gap. Do not invent project facts, commands, APIs, tests, reviews, or successful results.
 
 ---
 
 ## Session Modes
 
-Every session must declare one mode before acting.
+Declare one mode before acting:
 
-| Mode | Use When | Functional Code Allowed? |
+| Mode | Use When | Code Changes Allowed? |
 | --- | --- | --- |
-| `bootstrap` | Creating the first project continuity/spec layer | No |
-| `scan` | Understanding repository, stack, risks, and commands | No |
-| `spec` | Creating or updating feature specs | No |
-| `implement` | Implementing one atomic task | Yes, scoped |
-| `review` | Reviewing code, architecture, PRs, or specs | Only if requested |
-| `reconcile` | Aligning specs with recent code/PR changes | No, until clear |
-| `handoff` | Recording what changed and what comes next | Docs/specs only |
+| `bootstrap` | Establishing first continuity/spec layer | No |
+| `scan` | Understanding repository, feasibility, impact, commands, and risks | No |
+| `spec` | Creating or updating approved specs/design/tasks | No production code |
+| `implement` | Executing one approved atomic task on an issue-linked branch | Yes, scoped |
+| `review` | QA, Security, architecture, PR, or CI review | No fixes unless separately delegated |
+| `reconcile` | Aligning issue/spec/code/PR after conflicts or drift | No until source of truth is resolved |
+| `handoff` | Recording current/final state, closure, and next steps | Docs/specs only |
 
-If the correct mode is unclear, use `scan` or `reconcile` first.
+When unclear, use `scan` or `reconcile` first.
 
 ---
 
 ## Required Start Report
 
-Before implementing, the model must produce:
+Before implementation, produce:
 
 ```md
 # Session Bootstrap Report
 
-## Project
-
+## Project and Repository
 ## Session Mode
-
-## Current Branch
-
-## Default Branch
-
-## Git Status Summary
-
-## Multi-Agent Structure Detected
-
-## Specs Detected
-
-## Last Handoff
-
-## Target Feature
-
-## Target Task
-
-## Relevant Files Read
-
-## Risks or Blockers
-
+## Request Classification
+## Feasibility and Impact
+## Issue
+## Current Branch and Default Branch
+## Git/Remote Status Summary
+## Draft PR / PR State
+## Current Workflow Step
+## Relevant Specs and Files Read
+## Target Feature and Atomic Task
+## Agents and Skills Needed
+## TDD or Replacement Mode
+## Module Test Ownership and Planned Path
+## Local Gates
+## QA Level
+## Security Triage / Review Decision
+## GitHub Actions Expectation or CI Exception
+## Risks, Blockers, and Permission Gates
 ## Recommended Next Action
-
 ## Scope Confirmation
 ```
 
-No implementation should happen before this report.
+No implementation happens before this report, the issue, approved plan, and issue-linked branch exist.
 
 ---
 
 ## Required End Report
 
-Every session must end with:
+Every session ends with:
 
 ```md
 # Session Complete
 
-## Mode
-
-## Issue
-
-## Branch
-
-## Commit
-
-## PR
-
+## Mode and Workflow Step Reached
+## Issue and Closure State
+## Branch and Cleanup State
+## Commit(s)
+## Draft PR / PR / Merge Commit
 ## Files Changed
-
-## What Changed
-
+## Delivered Scope
 ## What Did Not Change
-
-## Tests and Gates
-
-## Architecture Notes
-
-## Security Notes
-
-## Specs Updated
-
-## STATE.md Handoff
-
-## Next Recommended Session
-
-## Risks Remaining
+## Agents and Skills Used
+## Module Test Ownership
+## TDD, Local Tests and Gates
+## QA Decision
+## Security Decision
+## GitHub Actions or CI Exception
+## Corrections and Revalidation
+## Architecture / API / Data / Operational Notes
+## Specs and STATE Updated
+## Residual Risks and Follow-up Issues
+## Next Recommended Action
 ```
 
-If no functional code was changed, state:
-
-```txt
-No functional code was implemented.
-```
+When no code changed, state it explicitly.
 
 ---
 
-## Multi-Agent Rules
+## Mandatory Code-Change Rules
+
+For code or executable-behavior changes:
+
+1. Classify the request and affected surfaces.
+2. Perform feasibility and impact triage.
+3. Locate or create a matching GitHub issue.
+4. Plan scope, atomic tasks, agents, skills, tests, gates, QA, Security, CI, and rollback.
+5. Create an issue-linked branch; never edit code directly on the default branch.
+6. Execute approved atomic tasks only.
+7. Run applicable local tests and gates.
+8. Push and open a draft PR before final review decisions.
+9. Run independent QA for every code change.
+10. Record Security triage and run full Security review when risk requires it.
+11. Inspect GitHub Actions for the latest PR head SHA when configured.
+12. Diagnose failures, correct them, and repeat all affected gates.
+13. Finalize structured PR documentation using current evidence.
+14. Approve merge only when every applicable gate is current and passing/accepted.
+15. Merge through repository policy; never bypass protection to hide a failure.
+16. Confirm the intended issue closure state after merge.
+17. Update handoff and remove the merged branch when safe.
+
+Small or urgent code changes do not bypass these steps. Review depth and planning size may be proportional to risk.
+
+A failed, missing, stale, pending, cancelled, unavailable-without-exception, or unresolved required gate blocks merge.
+
+Later commits require explicit determination and repetition of affected local, QA, Security, and CI gates.
+
+---
+
+## Issue, Branch, and PR Rules
+
+Every code change has:
+
+```txt
+matching remote issue
+approved feasibility/impact and execution plan
+issue-linked branch
+atomic commits/tasks
+draft PR with consolidated diff
+current QA/Security/CI evidence
+merge gate
+post-merge closure and cleanup verification
+```
+
+Use `Closes #N` only for complete delivery. Use `Refs #N` for partial work.
+
+Keep PRs small and reviewable. Do not mix unrelated changes, unreviewed sensitive files, or spec bootstrap with functional implementation.
+
+---
+
+## Development Method Rules
+
+Classify before coding:
+
+```txt
+new observable behavior -> required
+reproducible bug -> regression-first
+legacy refactor without protection -> characterization-first
+adapter/external contract -> contract-first
+executable declarative/config change -> verification-first
+documentation/comment-only with no executable impact -> exempt + replacement gate
+```
+
+Use:
+
+```txt
+testing-strategy -> scope, type, module ownership, placement, fixtures, doubles
+test-driven-development -> RED/GREEN/REFACTOR implementation order
+tlc-spec-driven -> spec, design, atomic tasks, execution detail, feature validation
+```
+
+Every automated test source file has one owning module and lives under that module's `tests/` root. Plan its internal path; do not use a generic root tests folder to avoid ownership.
+
+---
+
+## Agent and Skill Rules
 
 Agents are responsibilities, not personalities.
 
-Recommended responsibilities:
-
 | Agent | Responsibility |
 | --- | --- |
-| `software-architect` | architecture decisions, module boundaries, dependency rules |
-| `backend-specialist` | domain, application services, APIs, persistence, integrations |
-| `frontend-specialist` | UI, frontend state, accessibility, API integration |
-| `security-engineer` | auth, permissions, secrets, privacy, threat modeling |
-| `qa-engineer` | test strategy, acceptance criteria, regression risk, gates |
-| `devops-engineer` | CI/CD, Docker, environments, deploy, observability |
-| `product-owner` | scope, value, priority, user stories |
-| `technical-writer` | documentation, handoff, operational clarity |
+| `software-architect` | feasibility, architecture, modules, dependency rules, migrations, testability |
+| `backend-specialist` | domain/application/backend implementation, persistence, APIs, integrations |
+| `frontend-specialist` | UI, state, accessibility, API integration, frontend behavior |
+| `security-engineer` | Security triage/review, auth, permissions, secrets, exposure, findings |
+| `qa-engineer` | mandatory QA, acceptance criteria, tests, CI, merge recommendation |
+| `devops-engineer` | CI/CD, infrastructure, runtime, deployment, observability |
 
-Do not create a new agent unless the responsibility is recurring, distinct, and useful across multiple tasks.
+Use the smallest useful implementation team. QA review is mandatory for code changes. Full Security review is risk-based.
 
----
-
-## Skill Rules
-
-Skills are reusable workflows.
-
-Use skills for repeatable work such as:
-
-- spec-driven development;
-- architecture review;
-- backend API implementation;
-- frontend implementation;
-- security review;
-- testing strategy;
-- infrastructure planning;
-- code quality review.
-
-Rules:
-
-1. Do not preload every skill.
-2. Load only the skill required for the current task.
-3. Keep `.claude/CLAUDE.md` short.
-4. Put detailed workflows in skills, reference docs, or prompts.
-5. Do not duplicate long instructions across many files.
-6. Do not use a skill to bypass project architecture rules.
+Load only the skills needed for the current step. Do not preload all skills or create a new agent for a one-off process detail.
 
 ---
 
 ## Context Rules
 
-LLMs must treat context as limited.
-
 Load context in this priority:
 
-1. current task;
-2. relevant spec;
-3. relevant design;
-4. relevant tasks file;
-5. current code paths;
-6. architecture decisions;
-7. project scan;
-8. broader docs only when needed.
+1. current workflow step and issue;
+2. relevant spec/design/tasks;
+3. touched code and tests;
+4. architecture decisions and module conventions;
+5. PR diff/review/CI evidence;
+6. broader docs only when needed.
 
-Do not load unrelated files. Do not scan the whole repository without need.
+Do not broadly scan or load entire skill/agent/reference directories without reason.
 
 ---
 
 ## Specification Rules
 
-Every significant feature should have:
+Significant features should have:
 
 ```txt
+.specs/features/[feature]/context.md      when ambiguity/external context exists
 .specs/features/[feature]/spec.md
 .specs/features/[feature]/design.md
 .specs/features/[feature]/tasks.md
+.specs/features/[feature]/validation.md   when evidence must persist
 ```
 
-Use `context.md` for ambiguity, legacy behavior, external dependencies, or conflicts.
+`spec.md` defines problem, goals, out of scope, assumptions, questions, stories, acceptance criteria, edge cases, traceability, and success.
 
-Use `validation.md` when evidence must be recorded.
+`design.md` defines architecture, modules/layers, ports/adapters, data, security, integration, testability, test ownership, QA/Security/CI plan, risks, and decisions.
 
-### `spec.md` must define
-
-- problem;
-- goals;
-- out of scope;
-- assumptions;
-- open questions;
-- user stories;
-- acceptance criteria;
-- edge cases;
-- requirement traceability;
-- success criteria.
-
-### `design.md` must define
-
-- architecture overview;
-- layers;
-- components;
-- ports and adapters;
-- data model notes;
-- command/query notes;
-- security notes;
-- integration notes;
-- risks;
-- technical decisions.
-
-### `tasks.md` must define
-
-- atomic tasks;
-- dependencies;
-- suggested files;
-- required tests;
-- gate commands;
-- suggested agent;
-- done criteria;
-- suggested commit message.
+`tasks.md` defines atomic behavior slices, dependencies, files, agents/skills, tests, module paths, TDD mode, gates, done criteria, and commit intent.
 
 ---
 
 ## Architecture Rules
 
-When the project has no stronger local rule, prefer:
+When no stronger local rule exists, prefer:
 
-- modular architecture;
-- explicit module boundaries;
+- modular architecture and explicit boundaries;
 - domain isolated from frameworks;
 - application layer for use cases;
-- infrastructure behind adapters;
-- external systems behind ports;
+- infrastructure behind adapters and external systems behind ports;
 - interface layer without business rules;
-- tests close to the code they validate;
-- documented architecture decisions.
+- module-owned automated tests;
+- documented architecture decisions;
+- modular monolith before unjustified distribution.
 
-When appropriate, use:
-
-- Clean Architecture;
-- Hexagonal Architecture;
-- DDD;
-- CQRS;
-- modular monolith before distributed services;
-- anti-corruption layers for external systems.
-
-Do not introduce microservices, queues, event buses, Redis, S3, workers, or distributed infrastructure unless a spec or architecture decision justifies it.
+Do not add microservices, queues, caches, object storage, workers, or distributed infrastructure without approved need.
 
 ---
 
-## Git Delivery Rules
+## QA and GitHub Actions Rules
 
-Default delivery flow:
+Every code change gets independent QA with light, standard, or critical depth.
+
+QA validates acceptance criteria, test adequacy/placement, TDD or replacement evidence, local gates, regression risk, scope, documentation, rollback, and merge recommendation.
+
+When GitHub Actions exists, inspect required checks for the latest PR head SHA.
+
+When Actions is unavailable, record:
 
 ```txt
-understand -> plan -> issue -> branch -> implement -> validate -> commit -> PR -> handoff
+CI status: unavailable
+Reason:
+Equivalent local commands/evidence:
+Residual risk:
+Follow-up CI issue:
+Authorized acceptance when required:
 ```
 
-Rules:
-
-1. Check `git status` before editing.
-2. Identify the default branch before branching.
-3. Use one branch per task or tightly related task group.
-4. Keep PRs small and reviewable.
-5. Link PRs to issues.
-6. Include validation evidence in the PR.
-7. Update specs and `STATE.md` when behavior or decisions change.
-8. Do not open PRs against the wrong branch.
-9. Do not include unreviewed sensitive files.
-10. Do not mix specs bootstrap with functional implementation.
+Unavailable CI is never a pass.
 
 ---
 
 ## Security Rules
 
-Treat the LLM as an automation assistant with limited trust.
+Security triage is mandatory for every code change.
 
-Never expose, copy, commit, or summarize sensitive values from:
+Run full defensive review when changes touch auth, authorization, tokens, public APIs, webhooks, CORS, headers, redirects, sensitive data, uploads, input/query/command execution, secrets, logs, dependencies, infrastructure, deployment, or production.
 
-```txt
-.env
-.env.*
-private keys
-tokens
-API credentials
-cookies
-session dumps
-database backups
-customer exports
-internal API documents
-production logs
-```
+Never expose, copy, commit, or summarize secrets, credentials, keys, customer data, backups, session dumps, or sensitive production logs.
 
-If a potentially sensitive file is required:
+Before sensitive access, stop and request explicit scoped permission with a safer alternative.
 
-1. stop;
-2. report the risk;
-3. request a sanitized version or explicit approval;
-4. never paste secret values into chat or docs.
-
-Commands requiring explicit approval:
-
-- destructive file operations;
-- production deploys;
-- database migrations against real environments;
-- credential changes;
-- broad dependency upgrades;
-- network operations against systems not confirmed as owned/authorized;
-- commands copied from untrusted sources.
+Critical/high Security findings block merge. Medium findings require remediation or authorized risk acceptance. Low/informational findings may be tracked when explicitly non-blocking.
 
 ---
 
-## Validation Rules
+## Validation and Correction Rules
 
-Before finishing a task, run the gates defined by the project.
+Discover commands from project manifests, README, specs, Makefile/justfile, and `.github/workflows/`.
 
-Look for commands in:
+Typical gates include focused/module/integration tests, architecture checks, lint, typecheck, build, migration/config validation, and safe smoke checks.
 
-```txt
-package.json
-README.md
-.specs/PROJECT-SCAN.md
-.github/workflows/
-Makefile
-justfile
-docker-compose.yml
-```
+Do not invent command results. Mark missing gates `not available`.
 
-Common gates:
+For failures, record command/check, first meaningful error, classification, likely cause, correction, and retest plan.
+
+Correction loop:
 
 ```txt
-npm test
-npm run test
-npm run test:unit
-npm run test:integration
-npm run test:architecture
-npm run lint
-npm run typecheck
-npm run build
-pnpm test
-pnpm lint
-pnpm typecheck
-pnpm build
+failure/finding/comment/conflict/stale evidence
+-> diagnose
+-> fix task
+-> correction
+-> affected local gates
+-> updated draft PR
+-> affected QA/Security review
+-> Actions on latest head SHA
 ```
-
-If a gate is unavailable, write `not available`.
-
-If a gate fails, report:
-
-- command;
-- summarized error;
-- likely cause;
-- recommended next action.
-
-Do not hide failed validation.
 
 ---
 
-## Handoff Rules
+## Handoff and Cleanup Rules
 
-Every session must preserve continuity.
+Update `.specs/STATE.md` when present.
 
-If `.specs/STATE.md` exists, update it before ending.
+Final continuity includes issue, PR, merge commit, delivered scope, decisions, gates, QA, Security, CI, risks, follow-ups, and next action.
 
-Recommended state structure:
-
-```md
-# STATE
-
-## Decisions
-
-### AD-001
-- **Decision**:
-- **Reason**:
-- **Trade-off**:
-- **Scope**:
-- **Date**:
-- **Status**:
-
-## Handoff
-
-- **Project**:
-- **Feature**:
-- **Phase / Task**:
-- **Completed**:
-- **In-progress**:
-- **Next step**:
-- **Blockers**:
-- **Issue**:
-- **PR**:
-- **Branch**:
-- **Commit**:
-- **Files changed**:
-- **Gates executed**:
-- **Uncommitted files**:
-- **Risks**:
-```
-
-Decisions should be append-only when possible.
-
-The handoff should reflect the latest state of the project.
-
----
-
-## Good Prompt Shape
-
-Use structured prompts.
-
-A good implementation prompt includes:
-
-```txt
-identity
-mode
-goal
-target feature
-target task
-files to read
-rules
-out of scope
-validation gates
-expected output
-handoff requirements
-```
-
-Avoid prompts like:
-
-```txt
-continue the project
-finish the app
-improve everything
-refactor all architecture
-```
-
-Prefer prompts like:
-
-```txt
-Implement only [feature] [task] according to:
-.specs/features/[feature]/spec.md
-.specs/features/[feature]/design.md
-.specs/features/[feature]/tasks.md
-```
+After merge, confirm issue closure and remove the branch when safe. Never delete an unmerged branch with unique work. Report cleanup blockers.
 
 ---
 
 ## Stop Conditions
 
-Stop before changing files if:
+Stop before changing code when:
 
-- the branch is unclear;
-- the target task is unclear;
-- the spec conflicts with current code;
-- there are unrelated uncommitted changes;
-- sensitive files are required;
-- the action may affect production;
-- validation cannot be identified;
-- the requested work is larger than one safe unit.
+- feasibility or target task is unclear;
+- no matching issue or approved plan exists;
+- branch/base or repository state is unclear;
+- unrelated changes would be mixed;
+- spec conflicts with code or contract;
+- test ownership/path or required validation cannot be identified;
+- sensitive access or production effect lacks permission;
+- work is larger than one safe reviewable unit.
 
-In these cases, produce a reconciliation report instead of implementing.
+Stop before merge when any required gate is failed, missing, stale, pending, cancelled, unresolved, or tied to an older affected diff.
+
+Produce a discovery, reconciliation, fix-task, or blocked report instead of bypassing the gate.
 
 ---
 
 ## Golden Rule
 
-Do not work as if continuing a chat.
-
-Work as if assuming a professional project with history, specs, decisions, branches, issues, PRs, and validation gates.
-
-The repository is the memory.  
-The specs are the plan.  
-The `STATE.md` file is the resume point.  
-The issue is the work contract.  
-The PR is the auditable delivery.  
-The gates are the evidence.
+Work as if assuming a professional repository with history, issues, specs, decisions, branches, draft PRs, independent reviews, CI, merge gates, closure verification, and continuity—not as if merely continuing a chat.

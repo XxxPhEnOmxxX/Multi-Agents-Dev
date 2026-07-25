@@ -6,29 +6,64 @@ labels: ["agent-task"]
 assignees: []
 ---
 
-## Goal
+## 1. Goal
 
 What should be accomplished?
 
-## Context
+## 2. Context
 
-What background, repository, system, user need, or previous decision matters?
+What repository, system, user need, previous decision, defect, or dependency matters?
 
-## Scope
+## 3. Request classification
 
-What is included in this task?
+- [ ] Code or executable-behavior change
+- [ ] Analysis/discovery only
+- [ ] Documentation/comment-only with no executable impact
+- [ ] Other:
 
-## Out of scope
+Task type:
 
-What should not be changed?
+Affected modules or surfaces:
 
-## Acceptance criteria
+## 4. Feasibility and impact triage
+
+**Technical feasibility:**
+
+**Recommendation:** proceed / revise / split / block
+
+| Impact area | Assessment |
+| --- | --- |
+| Architecture / module boundaries | |
+| API / contract compatibility | |
+| Data / database / migration | |
+| Security / privacy | |
+| Runtime / deployment / operations | |
+| Build / CI / dependencies | |
+| Backward compatibility | |
+
+Main assumptions or unknowns:
+
+## 5. Scope
+
+What is included?
+
+## 6. Out of scope
+
+What must not be changed?
+
+## 7. Acceptance criteria
 
 - [ ] Criterion 1
 - [ ] Criterion 2
 - [ ] Criterion 3
 
-## Development method
+## 8. Atomic execution plan
+
+| Task | Behavior or explicit change | Owning module/surface | Depends on | Done condition |
+| --- | --- | --- | --- | --- |
+| T1 | | | | |
+
+## 9. Development method
 
 Does this task create or change observable behavior?
 
@@ -41,12 +76,27 @@ Select the planned mode:
 - [ ] `regression-first` — reproducible bug fix
 - [ ] `characterization-first` — legacy/refactor without adequate coverage
 - [ ] `contract-first` — adapter, repository, mapper, protocol, or external contract
-- [ ] `verification-first` — declarative or operational change with no useful behavior-level test
-- [ ] `exempt` — documentation, visual-only, generated, or other justified non-TDD work
+- [ ] `verification-first` — executable/configuration change with no useful behavior-level RED
+- [ ] `exempt` — documentation/comment-only or other justified non-code work
 
 First test and expected RED, or replacement gate and rationale:
 
-## Agent plan
+## 10. Test ownership and placement
+
+For every planned automated test:
+
+```txt
+Owning module:
+Module test root:
+Planned internal path:
+Test type/boundary:
+Cross-module scope:
+Run command:
+```
+
+- [ ] No automated test is applicable; replacement gate is documented
+
+## 11. Agent and skill plan
 
 Recommended agents:
 
@@ -54,8 +104,20 @@ Recommended agents:
 - [ ] frontend-specialist
 - [ ] backend-specialist
 - [ ] security-engineer
-- [ ] qa-engineer
+- [ ] qa-engineer — mandatory review for code changes
 - [ ] devops-engineer
+
+Skills to invoke:
+
+```txt
+orchestrating-agents:
+tlc-spec-driven:
+testing-strategy:
+test-driven-development:
+qa-github-actions:
+securing-apps:
+other:
+```
 
 Execution order:
 
@@ -63,27 +125,118 @@ Execution order:
 2.
 3.
 
-## Sensitive access needs
+## 12. Branch and draft PR plan
 
-Does this task require access to secrets, production, customer data, private keys, automation platform credentials, or destructive operations?
+**Base branch:**
+
+**Planned branch:** `agent/<issue-number>-<short-description>`
+
+**PR strategy:** draft PR after coherent local gates
+
+**Closure keyword:** `Closes #` / `Refs #`
+
+## 13. Local tests and gates
+
+| Gate | Command | Required? | Expected evidence |
+| --- | --- | --- | --- |
+| Focused test / replacement gate | | | |
+| Module / regression tests | | | |
+| Integration / contract | | | |
+| Architecture | | | |
+| Lint | | | |
+| Typecheck | | | |
+| Build | | | |
+| Migration/config/smoke | | | |
+
+Unavailable gates must be marked `not available`, not passed.
+
+## 14. QA plan
+
+QA review is mandatory for every code change.
+
+- [ ] Light
+- [ ] Standard
+- [ ] Critical
+- [ ] Not a code change
+
+QA must verify:
+
+- [ ] acceptance criteria
+- [ ] test adequacy and module placement
+- [ ] TDD or replacement-gate evidence
+- [ ] local gates and regression risk
+- [ ] scope, documentation, rollback, and merge recommendation
+
+## 15. Security triage
+
+Security triage is mandatory for every code change.
+
+**Risk:** none / low / medium / high / critical
+
+**Affected security surfaces:**
+
+- [ ] Auth/session/tokens
+- [ ] Authorization/permissions/ownership
+- [ ] Public API/webhook/CORS/headers/redirects
+- [ ] Sensitive or personal data
+- [ ] Upload/download/input/query/command execution
+- [ ] Secrets/logging/audit/dependencies
+- [ ] Infrastructure/deployment/production
+- [ ] None identified
+
+**Full Security review required:** yes / no
+
+**Reason:**
+
+## 16. Sensitive access needs
+
+Does this task require secrets, production, customer data, private keys, platform credentials, GitHub secrets, or destructive operations?
 
 - [ ] No sensitive access needed
 - [ ] Sensitive access may be needed and requires explicit approval
 
-Details:
+Details and safer alternative:
 
-## Risks
+## 17. GitHub Actions plan
 
-List technical, security, data, deploy, testing, or operational risks.
+- [ ] Actions/workflows are configured and required checks are identified
+- [ ] Actions are unavailable; equivalent local gates and residual risk are documented
+- [ ] Follow-up issue is required to configure CI
 
-## Validation plan
+Expected workflows/checks:
 
-What RED/GREEN/REFACTOR evidence, replacement gates, tests, checks, GitHub Actions, smoke tests, or manual validations are required?
+Temporary CI exception plan, if applicable:
 
-## Documentation plan
+## 18. Correction and revalidation plan
 
-What docs, comments, README, runbook, architecture notes, specs, or validation evidence must be updated?
+When a gate fails or a later commit affects reviewed scope:
+
+- [ ] diagnose root cause
+- [ ] create/update fix task
+- [ ] rerun affected local gates
+- [ ] repeat affected QA review
+- [ ] repeat affected Security review
+- [ ] inspect Actions for the latest PR head SHA
+- [ ] resolve review threads and merge conflicts
+
+## 19. Risks and rollback
+
+Technical, security, data, deployment, testing, or operational risks:
+
+Rollback or mitigation:
+
+## 20. Documentation and handoff plan
+
+What README, specs, ADRs, runbooks, API/data notes, or `.specs/STATE.md` updates are required?
+
+After merge:
+
+- [ ] confirm issue closure state
+- [ ] record merge commit and final gates
+- [ ] create follow-up issues
+- [ ] update handoff/state
+- [ ] remove branch when safe or report cleanup blocker
 
 ## Continuity notes
 
-Add enough detail so this work can be resumed in another chat/session.
+Add enough detail so the task can be resumed in another session without relying on chat memory.

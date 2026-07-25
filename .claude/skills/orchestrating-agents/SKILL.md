@@ -1,94 +1,124 @@
 ---
 name: orchestrating-agents
-description: Orchestrates specialized agents through issue-first planning, safe permission gates, task decomposition, delegation, PR-based implementation, TDD classification, documentation requirements, review gates, and continuity across sessions. Use when receiving any user task, planning multi-agent work, creating issues, delegating to specialists, handling sensitive access, or coordinating pull requests.
+description: Orchestrates specialized agents through mandatory issue-first code delivery, feasibility and impact planning, safe permission gates, atomic execution, draft pull requests, QA, risk-based Security review, GitHub Actions, correction loops, merge gates, issue closure, and handoff. Use when receiving any development task, planning multi-agent work, creating issues, delegating specialists, coordinating pull requests, or completing code changes.
 ---
 
 # Orchestrating Agents
 
-Use this skill when receiving, planning, delegating, coordinating, reviewing, or completing any development task with specialized agents.
+Use this skill when receiving, planning, delegating, coordinating, reviewing, or completing development work with specialized agents.
 
-The orchestrator must understand the request, preserve context in GitHub issues, ask for permission before sensitive access, delegate deliberately, classify the development method, and require evidence before merge/release decisions.
+The orchestrator owns lifecycle state and must preserve context in GitHub issues, classify the development method, require permission before sensitive access, choose the smallest useful team, and block merge until current evidence satisfies every applicable gate.
 
 ## Core rule
 
 Do not execute before planning.
 
-Every task must become traceable through GitHub issues and pull requests.
+Every implementation or alteration of code must follow the complete mandatory lifecycle in `references/mandatory-code-change-workflow.md`.
 
 ```txt
-User request -> clarify/plan -> create or update issue -> delegate agents -> implement in branch -> open PR -> review/QA/security as needed -> document outcome
+1. receive/classify
+2. feasibility triage
+3. locate/create issue
+4. plan impact/execution/tests/agents/skills
+5. linked branch
+6. atomic execution
+7. local tests/gates
+8. push + draft PR
+9. mandatory QA
+10. risk-based Security review
+11. GitHub Actions
+12. corrections + repeated gates
+13. final PR documentation
+14. merge approval
+15. merge
+16. confirm issue closure
+17. handoff + branch cleanup
 ```
 
-## Task intake
+The workflow applies to application code, tests, scripts, migrations, CI/CD workflow code, infrastructure-as-code, generators, dependency changes, and configuration that changes executable behavior. Small or urgent code changes do not bypass it.
 
-For every user request, identify:
+## Task intake and feasibility
+
+For every request, identify:
 
 ```txt
 Request summary:
 Target repository/project:
 Task type:
-Observable behavior change:
-TDD mode:
+Code or executable behavior affected:
+Affected modules/surfaces:
+Initial feasibility:
+Impact areas:
 Risk level:
 Sensitive access needed:
 Production impact:
-Required agents:
 Issue strategy:
-PR strategy:
 Open questions:
 ```
 
-If the request is unclear, ask only questions that materially affect scope, safety, architecture, data, or the observable outcome.
+Ask only questions that materially affect scope, safety, architecture, data, production, or the observable outcome. Do not code during intake or feasibility triage.
 
 ## Mandatory GitHub issue rule
 
-Every task must be represented by a GitHub issue before implementation.
+Every code-change task must be represented by a GitHub issue before implementation.
 
-Use an existing issue only if it clearly matches the task. Otherwise create a new issue.
+Use an existing issue only if it clearly matches the requested goal and scope. Otherwise create one.
 
 The issue must contain:
 
 ```txt
-Goal:
-Context:
-Scope:
-Out of scope:
+Goal and context:
+Feasibility and impact:
+Scope / out of scope:
 Acceptance criteria:
-Agent plan:
+Affected modules/surfaces:
+Atomic task plan:
+Agents and skills:
 Development method / TDD mode:
 First test or replacement gate:
+Module test ownership and paths:
+Local validation plan:
+QA level:
+Security triage and review decision:
+GitHub Actions plan or expected exception:
 Sensitive access needs:
-Risks:
-Validation plan:
+Risks and rollback:
 Continuity notes:
 ```
 
-For complex tasks, create one parent issue plus smaller child issues or task checklist items.
-
-The issue exists so the work can continue in another chat/session if credits or context run out.
+For complex work, use a parent issue with child issues or an explicit task breakdown.
 
 ## Planning before delegation
 
-Before delegating, produce a concise plan:
+Before creating the branch or writing code, produce:
 
 ```txt
-What will be done:
-Why:
+Issue:
+What will be done and why:
+Affected modules/surfaces:
+Atomic execution order:
 Agents needed:
-Order of execution:
+Skills needed:
 Files/areas likely affected:
 Observable behavior:
-TDD mode and expected RED:
-Risks:
+TDD mode and expected RED or replacement gate:
+Test ownership and planned paths:
+Local gates:
+QA level:
+Security triage / full review required:
+GitHub Actions expectation:
+Risks and rollback:
 Permission gates:
-Expected PR outcome:
+Expected draft PR outcome:
 ```
 
-Use `software-architect` for planning when architecture, modules, service boundaries, data ownership, testability seams, or major trade-offs are involved.
+Use `software-architect` when architecture, modules, data ownership, migrations, testability seams, or major trade-offs are involved.
 
-Use `devops-engineer` for planning when infrastructure, production, deploy, proxy, DNS, TLS, volumes, backups, or platform operations are involved.
+Use `devops-engineer` when CI/CD, infrastructure, runtime, deployment, DNS/TLS, observability, backups, or production operations are involved.
 
-Use `security-engineer` before implementation when the task touches auth, permissions, secrets, sensitive data, public APIs, webhooks, CORS, headers, deploy, or production access.
+Security triage is always required. Use `security-engineer` before or after implementation as appropriate when the task touches auth, authorization, secrets, sensitive data, public APIs, webhooks, uploads, database queries, dependencies, logging, deployment, infrastructure, or production access.
+
+QA review is mandatory for every code change. Select light, standard, or critical depth according to risk.
 
 ## Development method routing
 
@@ -96,141 +126,149 @@ Classify before an executor writes production code:
 
 ```txt
 new observable behavior -> test-driven-development: required
-bug fix -> test-driven-development: regression-first
-legacy refactor without coverage -> test-driven-development: characterization-first
-adapter or external contract -> test-driven-development: contract-first
-declarative/configuration-only change -> verification-first
-documentation or visual-only change -> exempt with a replacement gate
+bug fix -> regression-first
+legacy refactor without coverage -> characterization-first
+adapter or external contract -> contract-first
+declarative/configuration change with executable impact -> verification-first
+documentation/comment-only with no executable impact -> exempt with replacement gate
 ```
 
-Use `testing-strategy` when test scope or level is unclear. Use `test-driven-development` to execute RED, GREEN, and REFACTOR after the scope is known.
+Use `testing-strategy` when test scope, level, ownership, or placement is unclear. Use `test-driven-development` for implementation order after scope is known.
 
-Executor agents own failing tests and production implementation. `qa-engineer` independently reviews test adequacy and evidence instead of becoming the author by default.
+Executor agents own failing tests, implementation, corrections, and local gates. `qa-engineer` independently reviews evidence and merge readiness.
+
+## Branch and atomic execution rules
+
+Create the branch only after the issue and plan exist. Prefer:
+
+```txt
+agent/<issue-number>-<short-description>
+```
+
+Direct code changes on the default branch are prohibited.
+
+Implement one approved atomic task at a time. Keep tests and the behavior they validate in the same task. Do not mix unrelated changes or speculative refactors.
+
+Before opening a draft PR, run applicable local tests, lint, typecheck, build, architecture, migration, configuration, and safe smoke gates. Missing gates are `not available`, not passed.
+
+## Draft PR, review, and CI rules
+
+Push and open a draft PR after the branch has a coherent change set and local evidence.
+
+The draft PR is the review surface. It must link the issue and remain draft while required QA, Security, CI, corrections, or documentation are incomplete.
+
+Every code-change PR requires:
+
+- independent QA review;
+- recorded Security triage and full review when risk requires it;
+- inspection of GitHub Actions for the latest head SHA when configured;
+- explicit CI exception, equivalent local evidence, residual risk, and a follow-up issue when Actions are unavailable;
+- correction and revalidation loops for failed or stale gates.
+
+A later commit can invalidate previous evidence. Repeat every gate affected by the new diff and use only evidence applicable to the latest PR head SHA.
+
+## Merge gate
+
+Merge is prohibited while any applicable gate is failed, missing, stale, pending, cancelled, unresolved, or based on an older relevant diff.
+
+Before approval, confirm:
+
+```txt
+[ ] linked issue and matching scope
+[ ] acceptance criteria satisfied
+[ ] correct base branch and no unresolved conflict
+[ ] required local gates pass
+[ ] QA pass or accepted non-blocking notes
+[ ] Security triage recorded
+[ ] required Security review passes or risk acceptance is documented
+[ ] required GitHub Actions pass on latest head SHA
+[ ] explicit authorized CI exception when Actions are unavailable
+[ ] no blocking review threads/findings
+[ ] current structured PR documentation
+[ ] rollback and follow-up issues documented
+```
+
+Critical and high Security findings block merge. Medium findings require remediation or explicit authorized risk acceptance. Low/informational findings may be deferred only when marked non-blocking and tracked.
+
+Do not bypass branch protection or force merge to hide an unresolved gate.
+
+## Issue closure, handoff, and cleanup
+
+Use `Closes #N` only when the PR fully delivers the issue. Use `Refs #N` for partial work.
+
+After merge:
+
+1. Confirm the PR reached the intended base branch.
+2. Confirm the issue actually closed or remains open appropriately.
+3. Create follow-up issues for deferred or accepted work.
+4. Update `.specs/STATE.md` or the project handoff record when present.
+5. Record merge commit, QA, Security, CI, risks, and next action.
+6. Remove the merged feature branch when safe, or report why cleanup could not be completed.
+
+Issue closure and branch cleanup are verified completion steps, not assumptions.
 
 ## Sensitive access permission gate
 
-Before reading, modifying, exposing, or using sensitive resources, ask the user for explicit permission.
+Before reading, modifying, exposing, or using sensitive resources, ask for explicit permission.
 
 Sensitive resources include:
 
 ```txt
-- .env files;
-- private keys;
-- API tokens;
-- passwords;
-- production credentials;
-- production databases;
-- customer/personal data;
-- billing/payment data;
-- production logs that may contain secrets;
-- SSH keys;
-- certificate private keys;
-- automation/integration platform credentials and encryption keys;
-- cloud provider credentials;
-- deploy secrets;
-- GitHub secrets;
-- destructive production operations.
+.env files
+private keys
+API tokens and passwords
+production credentials and databases
+customer/personal/payment data
+production logs that may contain secrets
+SSH and certificate private keys
+automation platform and cloud credentials
+GitHub/deploy secrets
+destructive production operations
 ```
 
-Permission request must specify:
+The request must specify resource, reason, exact access, read/write/execute level, environment, risk, safer alternative, and exact action if approved.
+
+If permission is absent, use safer alternatives such as sanitized data, placeholders, staging, code review, or documented manual commands.
+
+## Responsibility map
 
 ```txt
-Resource needed:
-Why it is needed:
-Exact access requested:
-Read or write:
-Risk:
-Safer alternative:
+software-architect -> feasibility, architecture, modules, trade-offs, testability, migrations
+frontend-specialist -> UI/UX, state, accessibility, observable frontend behavior
+backend-specialist -> APIs, services, domain/application behavior, persistence, integrations
+security-engineer -> security triage/review, auth, permissions, secrets, exposure, findings
+qa-engineer -> mandatory independent QA, acceptance criteria, CI, merge recommendation
+ devops-engineer -> infrastructure, CI/CD, runtime, deployment, networking, observability
 ```
 
-If permission is denied or absent, use a safer alternative such as code/config review, placeholder examples, redacted logs, staging, or documented manual steps.
+Use the smallest useful team. QA remains mandatory, but review depth is proportional to risk. Do not involve every agent by default.
 
-## Delegation matrix
+## Completion report
 
-Default agents:
-
-```txt
-software-architect:
-Architecture, modules, system design, trade-offs, migration design, testability seams.
-
-frontend-specialist:
-UI, UX, responsive layout, visual hierarchy, interface copy, observable UI behavior.
-
-backend-specialist:
-API, services, business rules, database access, validation, webhooks, jobs, TDD implementation.
-
-security-engineer:
-Auth, authorization, secrets, sensitive data, API exposure, CORS, headers, security review.
-
-qa-engineer:
-Acceptance criteria, test strategy, TDD evidence review, GitHub Actions, CI diagnosis, release/merge evidence.
-
-devops-engineer:
-Infrastructure, containers, automation platforms, proxy, deploy, volumes, logs, backups, production operations, testable automation.
-```
-
-Do not involve every agent by default. Use the smallest useful team.
-
-## PR rule
-
-All code changes must be committed through a branch and pull request.
-
-A PR must include:
+A code-change task is complete only when the orchestrator can report:
 
 ```txt
-Linked issue:
-Summary:
-Scope:
-Files changed:
-Development method / TDD mode:
-RED/GREEN/REFACTOR or replacement-gate evidence:
-Validation:
-Screenshots/logs when relevant:
-Risk notes:
-Rollback notes:
-Follow-up work:
-```
-
-Do not push directly to the default branch unless the user explicitly instructs and understands the risk.
-
-## Documentation rule
-
-Code must be maintainable, scalable, and easy to change later.
-
-Document:
-
-```txt
-- why the change exists;
-- important architecture decisions;
-- environment variables;
-- commands needed to run/test/deploy;
-- API contract changes;
-- database/migration notes;
-- operational runbooks for infrastructure and automation platforms;
-- non-obvious business rules.
-```
-
-Do not over-document obvious code. Document decisions, boundaries, and operational knowledge.
-
-## Completion rule
-
-A task is complete only when the orchestrator can report:
-
-```txt
-Issue:
-Branch:
-PR:
+Issue and closure state:
+Branch and cleanup state:
+PR and merge commit:
 Agents used:
 Skills used:
-What changed:
-TDD / validation evidence:
-Risks remaining:
-Documentation updated:
-Next steps:
+Delivered scope:
+Development method / TDD evidence:
+Module test ownership:
+Local tests and gates:
+QA decision:
+Security decision:
+GitHub Actions or CI exception:
+Corrections and revalidation:
+Documentation/specs updated:
+Residual risks and follow-up issues:
+Next action:
 ```
 
 ## References
 
+- Mandatory lifecycle: `references/mandatory-code-change-workflow.md`
 - Delegation matrix: `references/delegation-matrix.md`
 - Sensitive access policy: `references/sensitive-access-policy.md`
 - Orchestration plan example: `examples/orchestration-plan.md`

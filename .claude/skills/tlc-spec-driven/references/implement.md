@@ -4,6 +4,21 @@
 
 Implement one task at a time with surgical changes, the selected development method, module-owned automated tests, verification, and traceable commits.
 
+## Mandatory delivery boundary
+
+This phase operates inside steps 6 and 7 of the mandatory code-change workflow:
+
+```txt
+issue + approved plan + linked branch
+-> atomic execution
+-> local tests and gates
+-> return to orchestrating-agents for push + draft PR, QA, Security, CI, merge, closure, and handoff
+```
+
+Read `orchestrating-agents/references/mandatory-code-change-workflow.md` when executing a code change. SDD does not replace issue, branch, draft PR, independent review, GitHub Actions, merge-gate, closure, or cleanup requirements.
+
+Do not start Execute unless the issue, feasibility triage, impact plan, agents/skills plan, and linked branch exist.
+
 ## Before coding
 
 Read `coding-principles.md` completely. Read `testing-strategy` when test ownership or placement is unclear. Read `test-driven-development` when the task changes observable behavior, fixes a bug, protects a refactor, or implements a contract.
@@ -11,6 +26,8 @@ Read `coding-principles.md` completely. Read `testing-strategy` when test owners
 Then state:
 
 ```txt
+Issue:
+Branch:
 Assumptions:
 Behavior / criterion:
 Owning module:
@@ -23,6 +40,8 @@ TDD mode:
 First test and expected RED:
 Replacement gate and rationale:
 Target gate command:
+QA level planned:
+Security triage / review required:
 ```
 
 Do not write production code before these are explicit.
@@ -47,7 +66,7 @@ If the inline list reveals more than five steps or complex dependencies, stop an
 For each task:
 
 1. Pick the next unblocked task.
-2. Verify dependencies.
+2. Verify dependencies and issue scope.
 3. Confirm the requirement, observable behavior, layer ownership, owning module, test root, planned test path, and selected mode.
 4. Block execution if an applicable automated test has no explicit owning module or its path falls outside that module's `tests/` root.
 5. For cross-module tests, confirm the planned owning or composition module and the modules exercised.
@@ -62,6 +81,7 @@ For each task:
 14. Run a post-gate adequacy review.
 15. Commit only the task files.
 16. Update task status and requirement traceability.
+17. Record evidence needed by the future draft PR and independent QA review.
 
 ## Module test placement
 
@@ -102,9 +122,31 @@ Never:
 - skip or mark tests pending to bypass failure;
 - replace behavior assertions with implementation-detail assertions solely to make testing easier;
 - rewrite the spec-defined outcome silently;
-- change unrelated files while implementing a task.
+- change unrelated files while implementing a task;
+- push code directly to the default branch;
+- treat local success as final approval without draft PR, QA, Security triage, and CI handling.
 
 If a test appears wrong against the approved spec or contract, stop and reconcile before changing it.
+
+## Local gate requirement
+
+Before returning control to the orchestrator for draft PR creation, run all applicable discovered local gates:
+
+```txt
+focused task test or replacement gate
+owning-module/regression tests
+integration/contract tests
+architecture checks
+lint
+typecheck
+build
+migration/configuration validation
+safe smoke checks
+```
+
+A missing gate is `not available`, not passed. Record equivalent evidence, residual risk, and the expected CI/follow-up action.
+
+Known required local failures block promotion to a reviewable draft, unless the draft exists explicitly to diagnose a remote-only problem and is marked blocked.
 
 ## Post-gate adequacy review
 
@@ -113,6 +155,8 @@ Produce evidence for task completion:
 ```markdown
 ## Implementing T[N]: [Title]
 
+**Issue:** [number]
+**Branch:** [name]
 **Dependencies:** [ok/blocked]
 **Behavior / criterion:** [text]
 **Owning module:** [module]
@@ -151,12 +195,13 @@ Produce evidence for task completion:
 - **Relevant suite:** [command]
 - **Result:** [passed/failed]
 
-### Final Verification
+### Final Local Verification
 
-- **Command:** [gate command]
-- **Result:** [passed/failed]
+- **Commands:** [gate commands]
+- **Results:** [passed/failed/not available]
 - **Test count:** [N]
 - **Skipped tests:** [none/list]
+- **Residual risk:** [text]
 
 ### Coverage Evidence
 
@@ -175,7 +220,7 @@ Produce evidence for task completion:
 
 ## Commit rule
 
-Use one atomic commit per task after the selected cycle and verification pass.
+Use one atomic commit per task after the selected cycle and local verification pass.
 
 Format:
 
@@ -190,6 +235,24 @@ feat(auth): add login command handler
 fix(bookings): prevent duplicate slot reservation
 ```
 
+## Correction re-entry
+
+When QA, Security, review comments, merge conflicts, or GitHub Actions identify a gap, the orchestrator creates or updates a fix task and re-enters this per-task cycle.
+
+After the correction:
+
+- rerun affected local gates;
+- update the draft PR;
+- repeat affected QA and Security review;
+- inspect Actions for the latest head SHA;
+- do not reuse stale evidence.
+
 ## Last task rule
 
-After the last task in a feature or deliverable priority group, run independent validation. Execute is not complete until validation passes or gaps are routed into fix tasks.
+After the last task in a feature or deliverable group:
+
+1. Run the complete applicable local gate set.
+2. Run independent SDD validation.
+3. Return control to `orchestrating-agents` for push, draft PR, mandatory QA, Security triage/review, GitHub Actions, corrections, PR finalization, merge approval, merge, issue closure confirmation, handoff, and branch cleanup.
+
+Execute is not complete when it merely produces code. It is complete only when its local evidence is ready for the remaining mandatory delivery lifecycle.

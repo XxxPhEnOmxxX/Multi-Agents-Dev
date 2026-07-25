@@ -1,7 +1,7 @@
 # Claude Code Context Audit
 
 Issue: #1  
-Related updates: #3, #5, #12, #14, #16, #18, #19
+Related updates: #3, #5, #12, #14, #16, #18, #19, #21
 
 ## Goal
 
@@ -16,10 +16,10 @@ The repository must support Claude Code, Codex-compatible workflows, and other c
 ```txt
 1. Keep CLAUDE.md as a compact Claude Code kernel.
 2. Keep AGENTS.md as a thin Codex adapter, not a full duplicate.
-3. Move detailed procedures to skills, prompts, guides, templates, or reference docs.
+3. Move detailed procedures to skills, prompts, guides, templates, or references.
 4. Avoid duplicated instructions across always-loaded files.
 5. Use smart dispatch for model/agent routing.
-6. Keep issue/PR workflow for continuity.
+6. Keep issue/branch/draft-PR workflow for continuity.
 7. Preload only the primary skill per subagent.
 8. Invoke architecture/practice/delivery skills only on demand.
 9. Keep project-specific domains out of the base template.
@@ -27,8 +27,9 @@ The repository must support Claude Code, Codex-compatible workflows, and other c
 11. Keep project/feature planning guides on demand.
 12. Keep fill-in documents as templates so models load only what they need.
 13. Keep full template documentation in reference files, not CLAUDE.md.
-14. Separate testing-strategy, test-driven-development, and tlc-spec-driven responsibilities.
-15. Keep the mandatory module test-root rule short in entrypoints and the detailed ownership policy on demand.
+14. Separate orchestration, testing-strategy, TDD, SDD, QA/CI, and Security responsibilities.
+15. Keep the mandatory module test-root rule short in entrypoints and detailed ownership policy on demand.
+16. Keep the mandatory 17-step code lifecycle short in entrypoints and the complete gate model in one on-demand orchestration reference.
 ```
 
 ---
@@ -36,10 +37,10 @@ The repository must support Claude Code, Codex-compatible workflows, and other c
 ## Current Repository State
 
 ```txt
-Always-loaded or likely entrypoint files:
-- .claude/CLAUDE.md         -> Claude Code orchestration kernel
-- AGENTS.md                 -> thin Codex-compatible adapter
-- README.md                 -> human entrypoint
+Always-loaded or likely entrypoints:
+- .claude/CLAUDE.md
+- AGENTS.md
+- README.md
 
 Detailed behavior loaded on demand:
 - .claude/skills/orchestrating-agents/
@@ -68,62 +69,115 @@ Specialists:
 - .claude/agents/qa-engineer.md
 - .claude/agents/devops-engineer.md
 
-Session prompts loaded on demand:
+Session prompts:
 - .claude/prompts/bootstrap.md
 
-Project and feature planning guides loaded on demand:
-- .claude/guides/README.md
-- .claude/guides/project-from-zero.md
-- .claude/guides/feature-planning.md
-
-Fill-in templates loaded only when needed:
+Project/feature planning:
+- .claude/guides/
 - .claude/templates/project/
 - .claude/templates/feature/
 
-Reference documents not auto-loaded unless read:
+Detailed reference sources:
+- .claude/skills/orchestrating-agents/references/mandatory-code-change-workflow.md
+- .claude/skills/testing-strategy/references/module-test-ownership.md
+- .claude/skills/test-driven-development/references/
+- .claude/skills/tlc-spec-driven/references/
+
+Human/governance references:
 - .claude/template-usage.md
 - .claude/agent-skill-governance.md
 - .claude/architecture-skill-matrix.md
 - .claude/context-audit.md
-- .claude/skills/testing-strategy/references/module-test-ownership.md
 ```
 
 ---
 
-## Important Decision
+## Important Entry-Point Decision
 
-Do not duplicate detailed agent, skill, guide, or template behavior in `.claude/CLAUDE.md` or `AGENTS.md`.
+Do not duplicate detailed agent, skill, guide, template, TDD, test-placement, QA, Security, or merge-gate behavior in `.claude/CLAUDE.md` or `AGENTS.md`.
 
-`CLAUDE.md` should only contain:
+`CLAUDE.md` contains only:
 
 ```txt
-- core flow;
-- non-negotiable safety/workflow rules;
-- short agent routing map;
-- short on-demand skill routing hints;
+- compact mandatory delivery flow;
+- non-negotiable workflow/safety rules;
+- short agent and skill routing;
+- required planning shape;
 - sensitive access gate;
-- completion report format;
-- pointers to skills and governance references.
+- completion report;
+- pointer to the detailed workflow reference.
 ```
 
-`AGENTS.md` should only contain:
+`AGENTS.md` contains only:
 
 ```txt
-- compact Codex-compatible workflow;
+- compact Codex-compatible mandatory flow;
 - minimal read order;
-- security and context-economy rules;
-- short TDD routing pointer;
-- short module-test ownership rule;
-- pointer to .claude/ files when needed.
+- short code/TDD/test ownership/QA/Security/CI rules;
+- context-economy guidance;
+- responsibility map;
+- completion report;
+- pointer to .claude/ detailed sources.
 ```
 
-Detailed RED/GREEN/REFACTOR rules stay in `.claude/skills/test-driven-development/`. Detailed module ownership and placement rules stay in `.claude/skills/testing-strategy/references/module-test-ownership.md`. SDD integration details stay in `.claude/skills/tlc-spec-driven/references/`.
+Detailed workflow logic stays in:
+
+```txt
+.claude/skills/orchestrating-agents/references/mandatory-code-change-workflow.md
+```
+
+Detailed RED/GREEN/REFACTOR stays in `test-driven-development`. Detailed test ownership stays in `testing-strategy/references/module-test-ownership.md`. SDD integration stays in `tlc-spec-driven/references/`. QA/Actions details stay in `qa-github-actions`. Security details stay in `securing-apps`.
+
+---
+
+## Mandatory Code Workflow Context Decision
+
+Keep one short always-visible rule:
+
+```txt
+every code change
+-> feasibility + issue + plan
+-> linked branch + atomic execution + local gates
+-> draft PR + mandatory QA + security triage + CI
+-> corrections + current evidence + merge gate
+-> merge + confirm issue closure + handoff/cleanup
+```
+
+Load `mandatory-code-change-workflow.md` when:
+
+- implementing or altering code;
+- planning a code-change issue or branch;
+- opening or reviewing a code-change PR;
+- deciding QA/Security/CI requirements;
+- diagnosing failed or stale gates;
+- approving or performing merge;
+- confirming closure and cleanup.
+
+The full lifecycle applies to source code, tests, scripts, migrations, CI/CD code, infrastructure-as-code, generators, dependencies, and configuration that changes executable behavior.
+
+Analysis-only and documentation/comment-only work with no executable impact may use a shorter validated flow. The classification itself must be explicit so code work cannot be disguised as documentation.
+
+### Gate model
+
+```txt
+QA review -> mandatory for every code change; light/standard/critical depth
+Security triage -> mandatory for every code change
+Full Security review -> conditional on risk surface
+GitHub Actions -> required when configured
+Missing CI -> explicit exception + equivalent local gates + residual risk + follow-up issue
+Later commits -> repeat affected local/QA/Security/CI gates
+Merge -> blocked by failed/missing/stale/pending/cancelled/unresolved required evidence
+Closure -> verify issue state after merge
+Cleanup -> remove branch when safe or report blocker
+```
+
+The draft PR must exist before final QA, Security, and CI decisions so reviewers inspect the consolidated diff. Actions may start automatically when the draft opens, but final evidence must correspond to the latest relevant PR head SHA.
 
 ---
 
 ## Skill Preload Policy
 
-Each subagent should preload only its primary operational skill through frontmatter `skills:`.
+Each subagent preloads only its primary operational skill:
 
 ```txt
 software-architect -> architecting-systems
@@ -134,7 +188,7 @@ qa-engineer -> qa-github-actions
 devops-engineer -> managing-infrastructure
 ```
 
-Architecture/practice/delivery skills stay available on demand through the `Skill` tool:
+On-demand architecture/practice/delivery skills:
 
 ```txt
 ddd-modeling
@@ -148,91 +202,88 @@ test-driven-development
 tlc-spec-driven
 ```
 
-`testing-strategy` selects test scope, type, fixtures, doubles, risk coverage, owning module, and module-local test placement.
+`orchestrating-agents` owns the mandatory lifecycle and is the orchestration source of truth.
 
-`test-driven-development` controls implementation order for observable behavior and remains on demand because its detailed cycle and references are needed only during applicable implementation or evidence review.
+`testing-strategy` selects test scope, type, fixtures, doubles, risk coverage, owning module, and placement.
 
-`tlc-spec-driven` remains on demand because it contains a full feature-delivery method with `.specs/`, references, validation, and lessons.
+`test-driven-development` controls implementation order for applicable observable behavior.
 
-No agent preloads `test-driven-development` as a second primary skill. Executor agents invoke it when implementing applicable behavior; review/planning agents invoke it only to inspect testability, applicability, placement, and evidence.
+`tlc-spec-driven` owns feature specification, design, task breakdown, atomic execution detail, local/independent feature validation, and `.specs/` continuity.
 
-Project-specific skills should be added only when the repository has a concrete domain, vendor, platform, integration style, or team convention that needs repeatable guidance.
+`qa-github-actions` owns independent QA evidence, CI inspection/diagnosis, and merge recommendation.
+
+`securing-apps` owns risk-based defensive Security review.
+
+No agent receives a second preload because of this workflow. Review/planning agents remain read-oriented. Executor agents implement and correct code.
 
 ---
 
 ## Module Test Ownership Context Decision
 
-Keep one short global rule always visible:
+Keep one short global rule:
 
 ```txt
 every automated test source file -> one owning module -> that module's tests/ root
 ```
 
-Load `.claude/skills/testing-strategy/references/module-test-ownership.md` only when:
+Load the detailed ownership reference only when planning test locations, handling cross-module tests, adapting legacy projects, or reviewing root-level test artifacts.
 
-```txt
-- planning automated test locations;
-- deciding internal organization below a module test root;
-- handling cross-module tests;
-- adapting a legacy or non-modular project;
-- reviewing root-level test artifacts.
-```
-
-The base template must not preload or globally prescribe internal folders such as `unit/`, `integration/`, `contract/`, `fixtures/`, or `helpers/`. Feature/module planning chooses only the structure justified by the actual application and test boundaries.
-
-Cross-module automated tests must receive an explicit owning or composition module. A generic root-level automated-test directory is not an acceptable substitute for architecture ownership.
-
-Root-level runner configuration, setup, reports, and generated artifacts may exist when required by the toolchain; module-owned test source files remain inside their modules.
+The base template does not globally prescribe `unit/`, `integration/`, `contract/`, `fixtures/`, or similar internal subfolders. Module/feature test planning chooses the justified structure.
 
 ---
 
-## TDD Context Decision
+## TDD and SDD Context Decision
 
 Use this context path:
 
 ```txt
-orchestrator classification
-  -> testing-strategy when scope, ownership, or placement is unclear
-  -> test-driven-development for the selected implementation mode
-  -> relevant specialist agent
-  -> independent QA/security review when risk justifies it
+orchestrator feasibility/classification
+  -> issue + impact + mandatory workflow state
+  -> SDD design/tasks when complexity requires it
+  -> testing-strategy for scope/ownership/placement
+  -> test-driven-development for applicable atomic implementation
+  -> executor local gates
+  -> draft PR
+  -> mandatory QA
+  -> risk-based Security
+  -> GitHub Actions
+  -> corrections and repeated affected gates
+  -> merge/closure/handoff
 ```
-
-Do not load TDD references for documentation, visual-only changes, generated artifacts, or simple declarative configuration. Record a verification-first or exempt mode and use the replacement gate instead.
 
 Within SDD, load only the phase reference being executed:
 
 ```txt
-design -> module ownership, test roots, internal path decisions, testability seams and boundaries
-tasks -> behavior slices, module-local paths, TDD modes, first evidence and gates
-implement -> placement gate plus selected TDD cycle or replacement gate
-validate -> independent ownership, placement, evidence, and adequacy review
+design -> architecture, module ownership, testability, QA/Security/CI plan
+tasks -> atomic behavior slices, agents/skills, tests, gates
+implement -> steps 6-7 of mandatory workflow
+validate -> independent feature evidence and QA readiness
 ```
+
+SDD does not replace the draft-PR, QA, Security, Actions, merge, closure, or cleanup lifecycle.
 
 ---
 
 ## Guide and Template Policy
 
-Guides should be short workflow spines.
-
-Templates should contain fill-in Markdown structures.
-
-Use this split:
+Guides are short workflow spines. Templates are fill-in structures.
 
 ```txt
-.claude/guides/project-from-zero.md   -> what to do and in what order
-.claude/templates/project/            -> detailed project files to create
-.claude/guides/feature-planning.md    -> what to do and in what order
-.claude/templates/feature/            -> detailed feature files to create
+.claude/guides/project-from-zero.md -> project inception sequence
+.claude/templates/project/ -> project artifacts
+.claude/guides/feature-planning.md -> feature planning sequence
+.claude/templates/feature/ -> feature artifacts
+.github/ISSUE_TEMPLATE/task.md -> feasibility, impact, planning, QA/Security/CI lifecycle
+.github/PULL_REQUEST_TEMPLATE.md -> current evidence, reviews, merge gate, post-merge confirmation
 ```
 
-Project technical architecture defines the mandatory module-local `tests/` root but does not define its internal tree. Feature design and task templates contain compact ownership, path, and TDD fields so decisions survive handoff without loading full skill references during planning.
+Issue and PR templates are detailed because they persist workflow state across sessions without bloating model entrypoints.
 
 ---
 
 ## Tool Permission Policy
 
-Review/planning agents are read-oriented by default:
+Review/planning agents remain read-oriented:
 
 ```txt
 software-architect -> Read, Glob, Grep, Bash, Skill
@@ -240,7 +291,7 @@ security-engineer -> Read, Glob, Grep, Bash, Skill
 qa-engineer -> Read, Glob, Grep, Bash, Skill
 ```
 
-Implementation agents keep edit/write tools because their role is to apply scoped changes after planning and delegation:
+Implementation agents retain edit/write tools:
 
 ```txt
 backend-specialist
@@ -248,28 +299,24 @@ frontend-specialist
 devops-engineer
 ```
 
-Module test ownership and TDD do not change permission tiers. Executor agents write module-owned tests and production code. Review/planning agents inspect ownership, placement, evidence, and recommend fixes unless explicitly reassigned in a project adaptation.
+The mandatory workflow changes sequencing and evidence, not permissions.
 
 ---
 
 ## Documentation Policy
 
-Full documentation belongs in reference files, not in `.claude/CLAUDE.md`.
-
 ```txt
-README.md -> human entrypoint and quick-start guide
+README.md -> human overview and mandatory workflow summary
 AGENTS.md -> thin Codex adapter
-.claude/CLAUDE.md -> Claude Code orchestration kernel
+.claude/CLAUDE.md -> compact Claude kernel
+mandatory-code-change-workflow.md -> detailed lifecycle source of truth
 .claude/prompts/bootstrap.md -> session bootstrap policy
-.claude/guides/ -> project/feature planning spines
-.claude/templates/ -> fill-in documents for project and feature specs
-.claude/template-usage.md -> complete usage and adaptation guide
-.claude/agent-skill-governance.md -> maintenance and extension rules
-.claude/architecture-skill-matrix.md -> agent, skill, and permission matrix
-.claude/context-audit.md -> context economy record
-.claude/skills/testing-strategy/references/module-test-ownership.md -> detailed module ownership and test placement rules
-.claude/skills/test-driven-development/references/ -> TDD applicability, cycle, evidence, doubles, and architecture
-.claude/skills/tlc-spec-driven/references/ -> spec-driven delivery details, module test ownership, and TDD integration points
+.claude/guides/ and templates/ -> project/feature planning
+.github issue/PR templates -> persistent execution and gate evidence
+.claude/template-usage.md -> adaptation guide
+.claude/agent-skill-governance.md -> extension rules
+.claude/architecture-skill-matrix.md -> agent/skill/permission map
+.claude/context-audit.md -> context-economy record
 ```
 
 ---
@@ -277,19 +324,19 @@ AGENTS.md -> thin Codex adapter
 ## Ongoing Rules
 
 ```txt
-- Do not create AGENTS.md as a full duplicate of CLAUDE.md.
-- Keep AGENTS.md thin for Codex compatibility.
-- Do not add @ references from root CLAUDE.md unless absolutely necessary.
-- Do not put long checklists, the full TDD cycle, or detailed test-folder trees in CLAUDE.md.
-- Prefer skills/references/prompts/guides/templates for detailed behavior.
-- Keep project and feature guides short; move fill-in structures to templates.
-- Avoid prompt hooks unless the benefit clearly beats the extra API call cost.
-- Keep context audit updated when adding always-loaded files or changing the skill/agent topology.
-- Keep subagent preloaded skills minimal; use on-demand skills for specialized practice guidance.
-- Keep test-driven-development and tlc-spec-driven on demand; do not preload them globally.
-- Keep testing-strategy responsible for scope, module ownership, test placement, and test type, not implementation order.
-- Require module-local automated test roots without globally fixing their internal organization.
-- Keep the base template generic; add domain-specific skills only inside project adaptations.
-- Keep review/planning agents read-oriented unless a project adaptation explicitly changes their role.
-- Keep DevOps/infrastructure guidance generic; add Docker, Kubernetes, n8n, cloud, or vendor-specific detail only in project clones.
+- Keep CLAUDE.md and AGENTS.md concise.
+- Keep the full 17-step lifecycle in one orchestration reference.
+- Require the full lifecycle for every code/executable-behavior change.
+- Prohibit direct default-branch code changes.
+- Require QA for every code change and Security triage for every code change.
+- Make full Security review risk-based.
+- Never call unavailable CI passing.
+- Require latest-head-SHA evidence and repeat affected stale gates.
+- Block merge on failed, missing, stale, pending, cancelled, or unresolved required evidence.
+- Confirm issue closure and branch cleanup after merge.
+- Keep test-driven-development and tlc-spec-driven on demand.
+- Keep testing-strategy responsible for scope/ownership/placement, not implementation order.
+- Keep review/planning agents read-oriented unless a project explicitly changes roles.
+- Do not add agents, preloads, or permissions merely to encode workflow detail.
+- Keep the base template stack- and domain-neutral.
 ```
