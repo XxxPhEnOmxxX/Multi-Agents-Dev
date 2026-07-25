@@ -1,7 +1,7 @@
 # Claude Code Context Audit
 
 Issue: #1  
-Related updates: #3, #5, #12, #14, #16
+Related updates: #3, #5, #12, #14, #16, #18
 
 ## Goal
 
@@ -27,6 +27,7 @@ The repository must support Claude Code, Codex-compatible workflows, and other c
 11. Keep project/feature planning guides on demand.
 12. Keep fill-in documents as templates so models load only what they need.
 13. Keep full template documentation in reference files, not CLAUDE.md.
+14. Separate testing-strategy, test-driven-development, and tlc-spec-driven responsibilities.
 ```
 
 ---
@@ -55,6 +56,7 @@ Detailed behavior loaded on demand:
 - .claude/skills/code-quality/
 - .claude/skills/security-by-design/
 - .claude/skills/testing-strategy/
+- .claude/skills/test-driven-development/
 - .claude/skills/tlc-spec-driven/
 
 Specialists:
@@ -108,8 +110,11 @@ Do not duplicate detailed agent, skill, guide, or template behavior in `.claude/
 - compact Codex-compatible workflow;
 - minimal read order;
 - security and context-economy rules;
+- short TDD routing pointer;
 - pointer to .claude/ files when needed.
 ```
+
+Detailed RED/GREEN/REFACTOR rules stay in `.claude/skills/test-driven-development/`. SDD integration details stay in `.claude/skills/tlc-spec-driven/references/`.
 
 ---
 
@@ -136,12 +141,44 @@ cqrs
 code-quality
 security-by-design
 testing-strategy
+test-driven-development
 tlc-spec-driven
 ```
 
-`tlc-spec-driven` is intentionally on demand because it contains a full feature-delivery method with `.specs/`, references, validation, and lessons. Loading it globally would violate context economy.
+`testing-strategy` selects test scope, type, fixtures, doubles, and risk coverage.
+
+`test-driven-development` controls implementation order for observable behavior and remains on demand because its detailed cycle and references are needed only during applicable implementation or evidence review.
+
+`tlc-spec-driven` remains on demand because it contains a full feature-delivery method with `.specs/`, references, validation, and lessons.
+
+No agent preloads `test-driven-development` as a second primary skill. Executor agents invoke it when implementing applicable behavior; review/planning agents invoke it only to inspect testability, applicability, and evidence.
 
 Project-specific skills should be added only when the repository has a concrete domain, vendor, platform, integration style, or team convention that needs repeatable guidance.
+
+---
+
+## TDD Context Decision
+
+Use this context path:
+
+```txt
+orchestrator classification
+  -> testing-strategy when scope is unclear
+  -> test-driven-development for the selected implementation mode
+  -> relevant specialist agent
+  -> independent QA/security review when risk justifies it
+```
+
+Do not load TDD references for documentation, visual-only changes, generated artifacts, or simple declarative configuration. Record a verification-first or exempt mode and use the replacement gate instead.
+
+Within SDD, load only the phase reference being executed:
+
+```txt
+design -> testability seams and boundaries
+tasks -> behavior slices, TDD modes, first evidence and gates
+implement -> selected TDD cycle or replacement gate
+validate -> independent evidence and adequacy review
+```
 
 ---
 
@@ -160,7 +197,7 @@ Use this split:
 .claude/templates/feature/            -> detailed feature files to create
 ```
 
-This prevents a model from loading a large guide when it only needs one template.
+Feature design and task templates contain compact TDD fields so the method survives handoff without loading full skill references during planning.
 
 ---
 
@@ -182,6 +219,8 @@ frontend-specialist
 devops-engineer
 ```
 
+TDD does not change permission tiers. Executor agents write tests and production code. Review/planning agents inspect evidence and recommend fixes unless explicitly reassigned in a project adaptation.
+
 ---
 
 ## Documentation Policy
@@ -199,7 +238,8 @@ AGENTS.md -> thin Codex adapter
 .claude/agent-skill-governance.md -> maintenance and extension rules
 .claude/architecture-skill-matrix.md -> agent, skill, and permission matrix
 .claude/context-audit.md -> context economy record
-.claude/skills/tlc-spec-driven/references/ -> spec-driven delivery details
+.claude/skills/test-driven-development/references/ -> TDD applicability, cycle, evidence, doubles, and architecture
+.claude/skills/tlc-spec-driven/references/ -> spec-driven delivery details and TDD integration points
 ```
 
 ---
@@ -210,13 +250,14 @@ AGENTS.md -> thin Codex adapter
 - Do not create AGENTS.md as a full duplicate of CLAUDE.md.
 - Keep AGENTS.md thin for Codex compatibility.
 - Do not add @ references from root CLAUDE.md unless absolutely necessary.
-- Do not put long checklists in CLAUDE.md.
+- Do not put long checklists or the full TDD cycle in CLAUDE.md.
 - Prefer skills/references/prompts/guides/templates for detailed behavior.
 - Keep project and feature guides short; move fill-in structures to templates.
 - Avoid prompt hooks unless the benefit clearly beats the extra API call cost.
 - Keep context audit updated when adding always-loaded files or changing the skill/agent topology.
 - Keep subagent preloaded skills minimal; use on-demand skills for specialized practice guidance.
-- Keep tlc-spec-driven on demand; do not preload it globally.
+- Keep test-driven-development and tlc-spec-driven on demand; do not preload them globally.
+- Keep testing-strategy responsible for scope and test type, not implementation order.
 - Keep the base template generic; add domain-specific skills only inside project adaptations.
 - Keep review/planning agents read-oriented unless a project adaptation explicitly changes their role.
 - Keep DevOps/infrastructure guidance generic; add Docker, Kubernetes, n8n, cloud, or vendor-specific detail only in project clones.
