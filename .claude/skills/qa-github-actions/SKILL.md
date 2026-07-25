@@ -1,252 +1,97 @@
 ---
 name: qa-github-actions
-description: Plans quality assurance, validates acceptance criteria, operates GitHub Actions, investigates failing workflows, reviews test coverage, checks CI evidence, and prepares QA reports for pull requests and releases. Use when testing features, validating bug fixes, reviewing PR readiness, diagnosing CI failures, or deciding whether a change is safe to merge.
+description: Use for independent acceptance-criteria validation, regression-risk review, GitHub Actions inspection, CI failure diagnosis, PR quality gates, release readiness, and evidence-based merge recommendations. Use `testing-strategy` separately when the test scope, level, fixtures, doubles, ownership, or placement must be designed.
 ---
 
-# QA GitHub Actions
+# QA and GitHub Actions
 
-Use this skill when the task involves QA, test strategy, acceptance criteria, regression risk, GitHub Actions, CI failures, PR validation, or release readiness.
+## Purpose
 
-The QA agent is responsible for proving that a change works and that the evidence is trustworthy.
+Independently determine whether a change satisfies its approved criteria and is safe to merge or release based on current, trustworthy evidence.
 
-## Core rule
+This skill owns QA evidence and CI/merge assessment. It does not own production implementation or initial test-suite design.
 
-Do not say a feature is validated unless there is evidence.
+## Evidence Rule
 
-Evidence can come from:
+Do not report validation without evidence such as:
 
-```txt
-- local test command results;
-- GitHub Actions workflow status;
-- failing or passing job logs;
-- build/lint/typecheck output;
-- smoke test result;
-- manual test notes;
+- local test results;
+- lint, typecheck, build, migration, architecture, or configuration gates;
+- GitHub Actions checks, jobs, logs, and artifacts;
+- focused smoke/manual/UAT notes;
 - screenshots or artifacts when applicable;
-- acceptance criteria mapped to observed behavior.
-```
+- acceptance criteria mapped to observed behavior;
+- TDD or replacement-gate evidence;
+- module test ownership and placement review.
 
-If validation cannot be completed, state the limitation and risk clearly.
+If evidence is unavailable, state the limitation and residual risk.
 
-## QA workflow
-
-### 1. Understand what must be true
-
-Extract or define:
+## QA Depth
 
 ```txt
-Feature/bugfix:
-User impact:
-Acceptance criteria:
-Risk areas:
-Expected behavior:
-Regression areas:
-Required validations:
+Light -> low-risk internal, docs/copy/visual/config with narrow impact
+Standard -> feature, bug fix, API, UI behavior, data flow, integration
+Critical -> auth, authorization, sensitive data, public API, migration, deploy, infrastructure, security
 ```
 
-### 2. Choose validation level
+Every code change receives independent QA; depth is proportional to risk.
 
-Classify the task:
+## Workflow
+
+1. Identify issue, scope, acceptance criteria, risks, and latest PR head SHA.
+2. Confirm implementation and tests remain inside approved scope and module boundaries.
+3. Inspect the selected development mode and TDD/replacement-gate evidence.
+4. Run or inspect available local gates; do not invent commands or results.
+5. Inspect GitHub Actions for the latest head SHA when configured.
+6. Diagnose failures from the first meaningful error.
+7. Map each acceptance criterion and important edge case to evidence.
+8. Review regression risk, skipped/deleted tests, test placement, and stale evidence.
+9. Produce a merge recommendation.
+10. After corrective commits, repeat every affected QA and CI check.
+
+Use `testing-strategy` only when QA discovers that what/where/how to test is missing or inadequate. Strategy design and independent QA remain separate responsibilities.
+
+## GitHub Actions Inspection
+
+Review applicable workflow triggers, branch filters, permissions, runtime versions, package-manager commands, caching, matrix need, secrets handling, artifacts, concurrency, and actionable failure output.
+
+Failure classifications:
 
 ```txt
-Light validation:
-Docs, copy, small UI adjustment, low-risk config.
-
-Standard validation:
-Feature, bugfix, API change, UI behavior, data flow, form, integration.
-
-Critical validation:
-Auth, authorization, payments, security, database migration, deploy, infrastructure, public API, sensitive data.
+code -> implemented behavior is wrong
+test -> expectation/setup is wrong or flaky
+workflow -> YAML, permission, cache, matrix, secret, or setup problem
+infrastructure -> runner, registry, network, mirror, or external outage
+unknown -> evidence insufficient
 ```
 
-### 3. Run or inspect local checks
+For each failure record workflow, job, step, first failing command, meaningful error, likely cause, owner, and retest scope.
 
-Use commands that exist in the project.
+Unavailable CI is not passing. Record the exception, equivalent local evidence, residual risk, and follow-up issue.
 
-Common examples:
-
-```bash
-npm test
-npm run lint
-npm run build
-npm run typecheck
-pnpm test
-pnpm lint
-pnpm build
-pytest
-ruff check .
-mypy .
-```
-
-Do not invent successful command results. If a command does not exist, report it.
-
-### 4. Operate GitHub Actions
-
-When GitHub Actions is available, inspect:
+## QA Decision
 
 ```txt
-- workflow files in `.github/workflows/`;
-- PR checks;
-- latest workflow runs;
-- failed jobs;
-- failed steps;
-- logs around the first real error;
-- artifacts when relevant;
-- whether failure is caused by code, test, environment, dependency, or workflow configuration.
+Pass -> all required current evidence passes
+Pass with notes -> core requirements pass; only accepted non-blocking risks remain
+Blocked -> required evidence is missing/failed/stale or a blocking gap exists
+Needs investigation -> cause/evidence remains uncertain
 ```
 
-If using GitHub CLI, first check availability and auth:
+Do not approve merge using results from an older relevant PR diff.
 
-```bash
-gh --version
-gh auth status
-```
-
-Useful read-only commands:
-
-```bash
-gh workflow list
-gh run list --limit 10
-gh run view <run-id>
-gh run view <run-id> --log-failed
-gh pr checks <pr-number>
-```
-
-Only rerun workflows or jobs with explicit approval when it may consume CI minutes or change state:
-
-```bash
-gh run rerun <run-id>
-gh run rerun <run-id> --failed
-```
-
-### 5. Diagnose CI failures
-
-Classify failure cause:
+## Output
 
 ```txt
-Code failure:
-Tests fail because behavior is wrong.
-
-Test failure:
-Test expectation is outdated or flaky.
-
-Workflow failure:
-YAML, permissions, cache, matrix, environment, secret, dependency, or setup issue.
-
-Infrastructure failure:
-Runner outage, network, registry, package mirror, service unavailable.
-
-Unknown:
-Logs are insufficient; more evidence needed.
-```
-
-For each failure, identify:
-
-```txt
-Workflow:
-Job:
-Step:
-First failing command:
-Error message:
-Likely cause:
-Recommended fix:
-Retest needed:
-```
-
-### 6. Validate acceptance criteria
-
-Map criteria to evidence:
-
-```txt
-Criterion:
-Evidence:
-Status: passed / failed / not validated
-Risk:
-```
-
-Do not mark unchecked criteria as passed.
-
-### 7. Produce QA decision
-
-Use one of:
-
-```txt
-Pass:
-All required checks passed and risk is acceptable.
-
-Pass with notes:
-Core behavior passed, but non-blocking risks remain.
-
-Blocked:
-Critical validation failed or required evidence is missing.
-
-Needs investigation:
-Failure cause is unclear or external.
-```
-
-## GitHub Actions workflow review
-
-When reviewing workflow YAML, check:
-
-```txt
-- trigger correctness: push, pull_request, workflow_dispatch;
-- branch filters;
-- permissions block;
-- checkout version;
-- runtime setup versions;
-- dependency caching;
-- install command matches package manager;
-- test/lint/build commands exist;
-- environment variables are safe;
-- secrets are referenced but not printed;
-- artifact upload when useful;
-- matrix strategy is justified;
-- concurrency cancellation where useful;
-- job names are clear;
-- failure output is actionable.
-```
-
-## Output format: starting QA
-
-```txt
-QA scope:
-Change under test:
-Acceptance criteria:
-Risk level:
-Required checks:
-GitHub Actions checks to inspect:
-Manual/smoke tests needed:
-```
-
-## Output format: CI failure diagnosis
-
-```txt
-CI diagnosis:
-Workflow:
-Run/job:
-Failing step:
-First meaningful error:
-Failure classification:
-Likely cause:
-Recommended fix:
-Retest plan:
-```
-
-## Output format: final QA report
-
-```txt
-QA result: pass / pass with notes / blocked / needs investigation
-Checks executed:
-GitHub Actions status:
+QA result and depth:
+Reviewed head SHA:
 Acceptance criteria status:
-Failures found:
+Development-method evidence:
+Module test ownership/placement:
+Local gates:
+GitHub Actions/CI exception:
+Failures and owners:
 Regression risks:
-Release/merge recommendation:
-Next validation step:
+Required corrections/retest:
+Merge recommendation:
 ```
-
-## References
-
-- GitHub Actions checklist: `references/github-actions-checklist.md`
-- QA strategy checklist: `references/qa-strategy.md`
-- CI failure report example: `examples/ci-failure-report.md`

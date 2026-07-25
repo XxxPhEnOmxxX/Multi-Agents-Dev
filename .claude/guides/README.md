@@ -2,80 +2,58 @@
 
 ## Purpose
 
-This directory contains short, on-demand guide spines for using the multi-agent template as both:
+This directory contains short, on-demand planning spines for project inception and feature planning.
 
-- a software delivery system;
-- a learning system for software engineering practice.
-
-Detailed fill-in documents live in `.claude/templates/`.
-
-These guides are intentionally **not imported by `.claude/CLAUDE.md`**. They should be read only when the current session needs them.
-
-This protects token budget and context-window quality.
-
----
+Detailed fill-in artifacts live in `.claude/templates/`. Guides are not imported into `CLAUDE.md`; read them only when the current session needs planning or specification.
 
 ## Available Guides
 
 | Guide | Use When |
 | --- | --- |
-| `project-from-zero.md` | Starting a new software project from a raw idea and turning it into architecture, roadmap, specs, and implementation plan. |
-| `feature-planning.md` | Planning one feature before implementation by defining spec, design, tasks, validation gates, and handoff. |
-
----
+| `project-from-zero.md` | Turning a raw idea into project decisions, architecture, roadmap, STATE, and feature-planning inputs |
+| `feature-planning.md` | Defining context, specification, design, atomic tasks, validation plan, and implementation issue for one feature |
 
 ## Related Templates
 
-| Template Directory | Use When |
+| Directory | Outputs |
 | --- | --- |
-| `.claude/templates/project/` | Creating `.specs/` foundation files for a new project. |
-| `.claude/templates/feature/` | Creating `context.md`, `spec.md`, `design.md`, `tasks.md`, and `validation.md` for one feature. |
+| `.claude/templates/project/` | Project brief, vision, rules, architecture, domain, UI/UX, integrations, security, roadmap, STATE |
+| `.claude/templates/feature/` | Feature context, spec, design, tasks, validation |
 
-Open only the template needed for the current step. Do not load every template by default.
+Open only the guide phase and templates required by the current scope.
 
----
-
-## Relationship With Existing Files
+## Responsibility Boundaries
 
 | File / Area | Responsibility |
 | --- | --- |
-| `.claude/CLAUDE.md` | Always-loaded orchestration kernel. Keep short. |
-| `AGENTS.md` | Thin Codex-compatible entrypoint. Do not duplicate `.claude/` in full. |
-| `.claude/prompts/bootstrap.md` | Session bootstrap policy for Claude Code, Codex, or other implementation models. |
-| `.claude/guides/project-from-zero.md` | Project inception guide used before coding a new project. |
-| `.claude/guides/feature-planning.md` | Feature planning guide used before implementing a feature. |
-| `.claude/templates/` | Fill-in templates loaded only when needed. |
-| `.claude/skills/tlc-spec-driven/` | Spec-driven workflow for specification, design, tasks, execution, and verification. |
-| `.claude/skills/orchestrating-agents/` | Issue, branch, PR, delegation, permission gates, and completion reporting. |
+| `.claude/CLAUDE.md` | Compact always-loaded Claude orchestration kernel |
+| `AGENTS.md` | Thin Codex-compatible entrypoint |
+| `.claude/prompts/bootstrap.md` | Session reconstruction, workflow state, continuity, and handoff |
+| `.claude/guides/` + `.claude/templates/` | Project and feature planning artifacts |
+| `.claude/skills/orchestrating-agents/` | Mandatory issue/branch/draft-PR/review/CI/merge/closure lifecycle and agent/model routing |
+| Specialist agents and practice skills | Distinct architecture, implementation, testing, Security, QA, or infrastructure concerns |
 
----
+Planning guides do not implement code and do not replace the mandatory delivery workflow.
 
-## Usage Rule
-
-Use guides only when needed.
-
-Do not preload all guides or templates into every session.
-
-Use this order:
+## Usage
 
 ```txt
-new session -> bootstrap.md
-Codex session -> AGENTS.md + bootstrap.md
-new project -> project-from-zero.md + selected project templates
-new feature -> feature-planning.md + selected feature templates
-feature execution -> tlc-spec-driven + specialist agents
+new session -> entrypoint + bootstrap as needed
+new project -> project-from-zero + selected project templates
+new feature -> feature-planning + selected feature templates
+code implementation -> orchestrating-agents mandatory workflow + selected executor/practices
+independent QA -> qa-github-actions
+independent Security review -> securing-apps when triage requires it
 ```
 
----
+Do not preload all guides, templates, skills, or references.
 
 ## Learning Rule
 
-When the user is learning software development, agents should explain decisions briefly and practically.
-
-Good learning explanations include:
+Explain only concepts that materially affect the current decision:
 
 ```txt
-Concept -> Why it matters -> Common mistake -> How this project applies it
+Concept -> Why it matters -> Common mistake -> How this project applies it -> How to validate
 ```
 
-Do not turn every implementation session into a long tutorial. Teach the concept only when it affects the current decision or task.
+Do not turn every implementation session into a tutorial.

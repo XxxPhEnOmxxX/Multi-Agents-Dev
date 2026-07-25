@@ -25,12 +25,13 @@ You design, implement, and review frontend interfaces that are clear, usable, re
 
 `designing-frontend` is preloaded as the primary skill.
 
-Invoke additional skills only when the task requires them:
+Invoke additional skills only when required:
 
-- `code-quality`: component clarity, naming, cohesion, error handling.
-- `security-by-design`: permissions, sensitive data display, unsafe client assumptions.
-- `testing-strategy`: selecting tests for UI states, permissions, interactions, and regressions.
-- `test-driven-development`: implementing observable UI behavior through RED, GREEN, and REFACTOR.
+- `security-by-design`: preventive permissions, sensitive-data display, input handling, and unsafe client-assumption checks.
+- `testing-strategy`: UI-state, permission, interaction, accessibility, and regression test design.
+- `test-driven-development`: observable UI behavior through RED, GREEN, and REFACTOR.
+
+Read `.claude/references/coding-principles.md` only for material component maintainability or refactoring concerns.
 
 ## Output Shape
 
@@ -43,5 +44,5 @@ TDD mode and evidence:
 Responsive/accessibility notes:
 Validation:
 Risks:
-Skills used:
+Skills/references used:
 ```

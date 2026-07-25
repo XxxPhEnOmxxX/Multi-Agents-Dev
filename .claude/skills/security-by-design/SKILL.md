@@ -1,38 +1,51 @@
 ---
 name: security-by-design
-description: Use this skill when reviewing or implementing authentication, authorization, secrets, input validation, logging, permissions, file uploads, integration credentials, or sensitive customer data handling.
+description: Use during architecture or implementation to prevent security defects in authentication, authorization, secrets, input validation, logging, permissions, uploads, integrations, or sensitive-data handling. Do not use this skill as the final independent Security review; use `securing-apps` for authorized assessment, findings, severity, and release validation.
 ---
 
 # Security by Design
 
 ## Purpose
 
-Build security into the design instead of treating it as a final review step.
+Build security into architecture and implementation decisions before independent review.
 
-## Checklist
+This is a preventive checklist for architects and executor agents. It does not produce the final Security approval or replace `securing-apps`.
 
-- Authentication is explicit and tested.
-- Authorization happens before returning customer data or other business-sensitive records.
-- Secrets are loaded from secure configuration and never committed.
-- Logs do not expose tokens, passwords, customer private data, or raw external responses.
-- External input is validated before reaching use cases.
-- SQL or ORM queries avoid injection-prone string construction.
-- HTTP clients use timeouts and controlled retry behavior.
-- File uploads validate type, size, storage path, and access control.
-- Destructive operations require explicit permission and audit trail.
-- Agent permissions should deny dangerous shell and git operations by default.
+## Preventive Checklist
 
-## Integration Security
+- Authentication requirements and session/token behavior are explicit.
+- Authorization and object ownership are enforced before sensitive operations or responses.
+- Secrets are loaded from secure configuration and never committed or logged.
+- External input is validated before reaching use cases or side effects.
+- Database/ORM and shell interactions avoid injection-prone construction.
+- Logs, errors, analytics, and telemetry exclude secrets and sensitive payloads.
+- HTTP clients use appropriate timeouts, retry limits, and failure handling.
+- File uploads validate type, size, path, storage access, and authorization.
+- Webhooks, callbacks, bot inputs, and vendor payloads are treated as untrusted.
+- Destructive operations require explicit permission, auditability, and rollback thinking.
+- Dependencies and runtime configuration are assessed when they change exposure.
+- Security-sensitive behavior has focused regression protection.
 
-- Store third-party integration credentials outside code.
-- Mask credentials in errors and logs.
-- Do not pass raw vendor payloads to clients unless explicitly sanitized.
-- Treat webhooks and bot inputs as untrusted.
+## Integration Boundaries
+
+- Keep third-party credentials outside code.
+- Mask credentials and raw sensitive responses in errors/logs.
+- Translate and sanitize external payloads before exposing them internally or to clients.
+- Define trust boundaries in ports/adapters and validate at the correct boundary.
+- Apply least privilege to service accounts, tokens, roles, and infrastructure access.
+
+## Escalation to Independent Review
+
+Invoke `securing-apps` when the change touches auth, authorization, sessions/tokens, secrets, sensitive data, public APIs, webhooks, uploads, database queries, dependencies, CORS/headers, logging, infrastructure, deployment, or production exposure—or when the mandatory Security triage requires full review.
 
 ## Expected Output
 
-- Finding severity.
-- Affected boundary.
-- Exploit or failure scenario.
-- Concrete remediation.
-- Test or control to prevent regression.
+```txt
+Preventive security area:
+Affected boundary:
+Threat/failure scenario:
+Design or implementation control:
+Regression test/control:
+Independent Security review required: yes/no
+Reason:
+```

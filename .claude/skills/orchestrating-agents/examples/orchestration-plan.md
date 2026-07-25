@@ -2,102 +2,74 @@
 
 Use this example as a compact shape. The detailed lifecycle remains in `../references/mandatory-code-change-workflow.md`.
 
-## User request
+## User Request
 
 ```txt
 Add a customer dashboard with backend API, frontend screen, tests, and deploy configuration.
 ```
 
-## 1-2. Classification and feasibility triage
+## Classification and Feasibility
 
 ```txt
-Request summary:
-Add a customer dashboard spanning backend, frontend, automated tests, and deployment configuration.
-
-Classification:
-Code and executable-behavior change.
-
-Technical feasibility:
-Proceed after confirming existing auth, customer-data ownership, frontend conventions, test commands, and deploy model.
-
-Affected surfaces:
-- dashboard/application module;
-- backend API/interface;
-- frontend UI;
-- customer-data authorization;
-- deployment/CI configuration.
-
-Risk:
-Critical QA depth because customer data, auth, API, UI, and deployment are involved.
-
-Security:
-Full Security review required for authorization and customer-data exposure.
-
-Sensitive access:
-No secrets or production access approved. Use source, examples, local/staging configuration, and test data.
+Classification: code and executable-behavior change
+Feasibility: proceed after inspecting auth, customer-data ownership, UI conventions, test commands, and deploy model
+Affected surfaces: dashboard module, API, UI, authorization, deployment/CI
+QA depth: critical
+Security: full independent review required
+Sensitive access: no production/secrets approved; use local/staging/test data
 ```
 
-## 3. Issue strategy
-
-Create or update an issue containing:
+## Issue and Atomic Plan
 
 ```txt
-Goal:
-Authorized users can view dashboard data through a documented API and accessible UI.
+Goal: authorized users view dashboard data through a documented API and accessible UI
+Out of scope: production deploy, production secrets/data, unrelated architecture rewrite
 
-Scope:
-- backend endpoint/use case;
-- frontend loading/empty/error/populated states;
-- module-owned automated tests;
-- deploy/CI configuration only when justified.
-
-Out of scope:
-- production deployment;
-- reading production secrets/data;
-- unrelated architecture rewrite.
-
-Acceptance criteria:
-- authorized user receives expected dashboard data;
-- unauthorized user cannot access protected data;
-- UI renders all specified states;
-- tests and gates pass;
-- draft PR records QA, Security, Actions, rollback, and risks.
-
-Atomic tasks:
-T1 architecture/contracts
-T2 backend behavior + tests
-T3 frontend behavior + tests
-T4 deploy/CI configuration + validation
-T5 documentation/handoff
+T1 -> architecture/contracts and testability
+T2 -> backend behavior + module-owned tests
+T3 -> frontend states/interactions + module-owned tests
+T4 -> scoped deployment/CI configuration + validation
+T5 -> documentation, validation evidence, and handoff
 ```
 
-## 4. Agent and skill plan
+The issue records feasibility, acceptance criteria, affected modules, atomic tasks, development modes, test roots/paths, local gates, QA, Security, CI, rollback, and continuity.
+
+## Agent, Model, and Practice Plan
 
 ```txt
-software-architect:
-Define module/data boundaries, API contract, testability, and migration/deploy trade-offs.
+software-architect / complex reasoning:
+modules, data ownership, API contract, Clean/Hexagonal boundaries, testability, migration/deploy trade-offs
 
-backend-specialist:
-Implement API, authorization checks, persistence translation, and backend tests.
+backend-specialist / standard implementation:
+API, authorization, persistence translation, backend tests
 
-frontend-specialist:
-Implement UI states, accessibility, API integration, and frontend tests.
+frontend-specialist / standard implementation:
+UI states, accessibility, API integration, frontend tests
 
-devops-engineer:
-Implement scoped deployment/CI configuration if required.
+devops-engineer / standard implementation when required:
+deployment/CI configuration and operational validation
 
-qa-engineer:
-Mandatory critical QA on the consolidated draft PR and GitHub Actions evidence.
+qa-engineer / independent critical review:
+criteria, tests, gates, Actions, regression risk, merge recommendation
 
-security-engineer:
-Required review of authorization, sensitive data, API exposure, logging, and deployment configuration.
-
-Skills:
-orchestrating-agents, tlc-spec-driven, testing-strategy, test-driven-development,
-qa-github-actions, securing-apps, and relevant architecture skills.
+security-engineer / independent full review:
+authorization, sensitive data, exposure, logging, deployment configuration
 ```
 
-## 5. Branch plan
+Distinct on-demand practices may include:
+
+```txt
+clean-hexagonal-architecture
+testing-strategy
+test-driven-development
+security-by-design during implementation
+qa-github-actions for independent QA
+securing-apps for independent Security review
+```
+
+Use the orchestrator delegation matrix to select the smallest team and least expensive safe model class.
+
+## Branch and Execution
 
 ```txt
 Base: main
@@ -105,128 +77,110 @@ Branch: agent/<issue-number>-customer-dashboard
 Direct default-branch editing: prohibited
 ```
 
-## 6-7. Atomic execution and local gates
+Each task records behavior, files, owning module, test root/path, TDD or replacement mode, first evidence, and focused/regression gates.
 
-Each task records behavior, files, owning module, test root/path, TDD mode, first evidence, and gate.
-
-Example gates:
+Possible gates:
 
 ```txt
 focused backend/frontend tests
-module regression tests
+owning-module regression tests
 integration/contract tests
 authorization scenarios
-lint
-typecheck
-build
+lint, typecheck, build
 configuration validation
 safe local smoke checks
 ```
 
-Unavailable commands are recorded as `not available`, not passed.
+Unavailable commands are `not available`, not passed.
 
-## 8. Draft PR
+## Draft PR and Reviews
 
 After coherent commits and local gates:
 
 ```txt
 push branch
 open draft PR
-link issue with Closes #N only if complete
-record current local evidence and known gaps
-keep draft while review/CI is incomplete
+link issue (Closes only for complete delivery)
+record current evidence and gaps
+keep draft while QA/Security/CI/corrections are incomplete
 ```
 
-## 9. Mandatory QA
+### Mandatory QA
 
 ```txt
 Depth: critical
-Review target: complete draft-PR diff
-Checks:
-- acceptance criteria;
-- module test ownership/placement;
-- TDD/replacement evidence;
-- authorization and failure-path tests;
-- local gates and regression risk;
-- docs, rollback, and merge recommendation.
+Target: complete draft-PR diff and current head SHA
+Review: criteria, module test placement, TDD/replacement evidence,
+authorization/failure paths, local gates, regression risk, docs, rollback, merge readiness
 ```
 
-## 10. Security review
+### Security Review
 
 ```txt
 Required: yes
-Scope:
-- authentication/session assumptions;
-- object/user authorization;
-- customer-data minimization/exposure;
-- API validation/errors;
-- frontend token/data handling;
-- logs/secrets;
-- deployment configuration.
+Review: auth/session assumptions, ownership/authorization, customer-data exposure,
+API validation/errors, frontend token/data handling, logs/secrets, deployment configuration
 ```
 
 Critical/high findings block merge. Medium findings require remediation or authorized acceptance.
 
-## 11. GitHub Actions
+### GitHub Actions
 
-Inspect required checks for the latest PR head SHA.
-
-If Actions is unavailable:
+Inspect required checks for the latest head SHA. When unavailable:
 
 ```txt
 CI status: unavailable
-Equivalent local evidence: [commands/results]
+Equivalent evidence: [local commands/results]
 Residual risk: [text]
 Follow-up CI issue: #N
 ```
 
 Do not call unavailable CI passing.
 
-## 12. Correction loop
+## Correction Loop
 
 ```txt
-finding/failure/comment/conflict
+finding/failure/comment/conflict/stale evidence
 -> diagnose
--> fix task
--> executor correction
+-> scoped fix task
+-> relevant executor correction
 -> affected local gates
--> update draft PR
+-> updated draft PR
 -> affected QA/Security review
 -> Actions on latest head SHA
 ```
 
-## 13-14. PR finalization and merge approval
+## PR Finalization and Merge
 
-Update the PR with current scope, files, agents/skills, TDD, tests, QA, Security, Actions, corrections, risks, rollback, docs, and follow-ups.
+Finalize current scope, files, agents/models/practices, development evidence, test ownership, local gates, QA, Security, Actions/exception, corrections, risks, rollback, documentation, and follow-ups.
 
-Mark ready only when all applicable gates are current and no blocker remains.
+Mark ready and merge only when every applicable gate is current and no blocker remains.
 
-## 15-17. Merge, closure, handoff, cleanup
+## Closure and Handoff
 
 ```txt
-merge through repository policy
 confirm merge reached intended base
-confirm issue closed or remains open correctly
-record merge commit and final gates
-update .specs/STATE.md/handoff
+confirm issue closure state
+record merge commit and final evidence
+update STATE/handoff and grounded lessons
 create follow-up issues
 remove merged branch when safe or report blocker
 ```
 
-## Final report shape
+## Final Report
 
 ```txt
-Issue and closure state:
-Branch and cleanup state:
+Issue and closure:
+Branch and cleanup:
 PR and merge commit:
-Agents and skills used:
+Agents/models/practices:
 Delivered scope:
 Tests and local gates:
 QA decision:
 Security decision:
-GitHub Actions or CI exception:
+Actions or CI exception:
 Corrections/revalidation:
 Risks/follow-ups:
-Documentation/handoff:
+Documentation/STATE/lessons:
 Next action:
 ```
