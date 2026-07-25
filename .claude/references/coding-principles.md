@@ -19,8 +19,8 @@ Read this reference when planning or reviewing a refactor, when the repository l
 - Keep changes inside the approved task scope.
 - Avoid broad formatting churn and unrelated cleanup.
 - Match existing repository conventions unless a documented decision changes them.
-- Keep framework, transport, persistence, and vendor details outside domain behavior.
-- Do not weaken, delete, or skip tests to make a change pass.
+
+Layer/vendor isolation is owned by `clean-hexagonal-architecture`; test integrity (never weaken, delete, or skip a test to force a pass) is owned by `test-driven-development`. Consult those skills directly rather than restating their rules here.
 
 ## Implementation Workflow
 
