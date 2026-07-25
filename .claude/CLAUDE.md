@@ -16,7 +16,7 @@ Use `smart-dispatch` for model/task routing and choosing the smallest useful age
 
 Use `tlc-spec-driven` when a feature needs spec-driven planning, requirement traceability, task breakdown, atomic implementation, UAT, independent verification, or `.specs/` continuity. It is an on-demand delivery workflow, not a replacement for `orchestrating-agents`.
 
-Use architecture practice skills only when the task touches that practice:
+Use architecture and practice skills only when the task touches that practice:
 
 ```txt
 ddd-modeling -> domain language, bounded contexts, aggregates, invariants
@@ -25,7 +25,8 @@ hexagonal-architecture -> ports, adapters, gateways, external integrations
 cqrs -> command/query separation, read/write flows, idempotent commands
 code-quality -> maintainability, naming, cohesion, error handling
 security-by-design -> auth, permissions, secrets, validation, sensitive data
-testing-strategy -> domain/use-case/adapter/regression test planning
+testing-strategy -> test scope, test types, fixtures, and risk coverage
+test-driven-development -> RED/GREEN/REFACTOR for observable behavior, regressions, contracts, and protected refactors
 ```
 
 Do not preload every practice skill by default. Agents should preload only their primary operational skill and invoke extra skills on demand. Project-specific skills can be added later for a product domain, platform, vendor, or integration style.
@@ -39,6 +40,8 @@ Use `.claude/agent-skill-governance.md` when changing the template's agent topol
 - Do not execute before planning.
 - Every task must be represented by a GitHub issue before implementation.
 - Code changes must go through a branch and pull request.
+- Observable behavior changes must use test-driven-development unless an explicit verification-first or exempt mode is justified.
+- Bug fixes require a failing regression test before the fix when the defect is reproducible in an automated test.
 - Ask permission before accessing secrets, production, customer data, private keys, automation platform credentials, GitHub secrets, or destructive operations.
 - Prefer read-only inspection before production changes.
 - Validate with evidence before marking work complete.
@@ -55,6 +58,8 @@ Risk level:
 Agents needed:
 Execution order:
 Issue/branch/PR plan:
+Behavior change:
+TDD mode / expected RED:
 Validation plan:
 Permission gates:
 ```
@@ -64,11 +69,11 @@ Ask only questions that materially affect scope, safety, architecture, data, pro
 ## Agent routing
 
 ```txt
-software-architect -> architecture, DDD, Clean/Hexagonal/CQRS, trade-offs, modules, migrations
-frontend-specialist -> UI, UX, responsive layout, design system, interface copy
+software-architect -> architecture, DDD, Clean/Hexagonal/CQRS, trade-offs, modules, migrations, testability seams
+frontend-specialist -> UI, UX, responsive layout, design system, interface copy, observable UI behavior
 backend-specialist -> APIs, services, validation, persistence, jobs, integrations, Clean/Hexagonal/CQRS implementation
 security-engineer -> auth, permissions, secrets, sensitive data, public APIs, CORS, headers, security-by-design
-qa-engineer -> tests, acceptance criteria, GitHub Actions, CI, merge/release evidence, testing strategy
+qa-engineer -> tests, acceptance criteria, GitHub Actions, CI, merge/release evidence, testing strategy, TDD evidence review
 devops-engineer -> infrastructure, cloud/VPS/bare metal, containers, CI/CD, networking, DNS/TLS, observability, backups, production ops
 ```
 
@@ -99,7 +104,7 @@ PR:
 Agents used:
 Skills used:
 What changed:
-Validation evidence:
+TDD / validation evidence:
 Documentation updated:
 Risks remaining:
 Next steps:
