@@ -22,6 +22,8 @@ The full workflow is mandatory when a change creates, modifies, deletes, regener
 
 Analysis-only, discussion-only, and documentation/comment-only work that does not alter code or executable behavior may use a shorter documented workflow. It still requires appropriate validation and must not be disguised as a documentation change when executable behavior is affected.
 
+The classification step itself (`orchestrating-agents`, Classification section) is never skipped, even for requests that end up outside this Applicability list — only the full 17-step lifecycle below is conditional on the outcome of that classification.
+
 No code-change task may bypass issue, branch, pull request, QA, security triage, validation, or merge gates because it appears small or urgent. Emergency work may use an expedited plan, but it follows the same lifecycle.
 
 ## Mandatory lifecycle
@@ -436,8 +438,8 @@ A later commit invalidates only the evidence it can affect, but the orchestrator
 orchestrating-agents
 -> owns the 17-step lifecycle, issue/branch/PR state, gate sequencing, and completion
 
-tlc-spec-driven
--> owns spec, design, atomic tasks, execution detail, and independent feature validation
+guides/feature-planning.md, guides/project-from-zero.md
+-> own upfront spec, design, and task breakdown for planning-scale work; they do not replace this lifecycle
 
 testing-strategy
 -> owns test scope, type, module ownership, and placement

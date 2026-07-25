@@ -4,7 +4,7 @@ This file is the always-loaded orchestration kernel. Keep it short. Detailed beh
 
 ## Core Flow
 
-Every implementation or alteration of code must follow the complete lifecycle defined by `orchestrating-agents`:
+Every request in this session must start by invoking the `orchestrating-agents` skill, before any response or action. It classifies the request and determines whether it requires a direct answer, a lighter validation path, or the full mandatory lifecycle:
 
 ```txt
 classify -> feasibility -> issue -> plan -> linked branch -> atomic execution
@@ -37,7 +37,7 @@ Use `.claude/template-usage.md` when cloning or adapting this template. Use `.cl
 ## Non-Negotiable Rules
 
 ```txt
-- Do not execute before feasibility triage, issue creation/update, and planning.
+- Do not respond to or act on any request without first invoking `orchestrating-agents`; it determines feasibility triage, issue creation/update, and planning requirements for that request.
 - Every code change uses an issue-linked branch and draft pull request; direct default-branch code changes are prohibited.
 - Execute approved atomic tasks and run applicable local tests/gates before review.
 - Observable behavior changes use test-driven-development unless verification-first is explicitly justified.
