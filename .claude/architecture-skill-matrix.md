@@ -1,48 +1,32 @@
-# Architecture Skill Matrix
+# Architecture and Skill Matrix
 
-Issue: #3
-Related optimization: #5
-Related delivery workflow: #12
+Issue: #3  
+Related optimizations: #5, #24  
+Related workflow: #21  
 Related TDD practice: #18
 
 ## Purpose
 
-This repository keeps the number of agents stable and distributes architecture and engineering practices through skills.
+Keep the agent count stable, preload exactly one primary operational skill per agent, and expose a small set of non-overlapping practices on demand.
 
-Skills represent reusable engineering practices, not one-off tasks or project-specific domains. Agents keep their specialist roles and invoke extra skills only when the task requires them.
+Skills represent reusable responsibilities. Shared advice that does not need an automatic trigger belongs in references.
 
-Use `.claude/agent-skill-governance.md` before changing agent count, tool permissions, skill preload policy, or template adaptation rules.
+## Catalog Summary
 
-## Token Economy Rule
+```txt
+13 skills total
+1 orchestration skill
+6 primary operational skills
+6 on-demand practice skills
+```
 
-Each agent preloads only its primary operational skill through the `skills:` frontmatter.
+## Orchestration
 
-Architecture, practice, and delivery workflow skills stay available on demand through the `Skill` tool instead of being preloaded into every subagent context.
+| Skill | Responsibility |
+| --- | --- |
+| `orchestrating-agents` | Feasibility, issue/branch/PR lifecycle, agent and model routing, permission gates, QA/Security/CI sequencing, merge, closure, and handoff |
 
-This keeps subagent context smaller while preserving access to DDD, Clean Architecture, Hexagonal Architecture, CQRS, security, testing, TDD, infrastructure, code quality, and spec-driven delivery guidance when needed.
-
-Project-specific skills can be added later for a product domain, vendor, platform, integration pattern, or team convention.
-
-## Practice Skills
-
-| Skill | Practice | Use When |
-| --- | --- | --- |
-| `ddd-modeling` | Domain-Driven Design | Discovering domain language, bounded contexts, aggregates, value objects, and invariants. |
-| `clean-architecture` | Clean Architecture | Placing behavior in the correct layer and protecting dependency direction. |
-| `hexagonal-architecture` | Hexagonal Architecture | Designing ports, adapters, gateways, repositories, and anti-corruption layers. |
-| `cqrs` | CQRS | Separating commands from queries and designing read/write flows. |
-| `code-quality` | Engineering quality | Improving maintainability, naming, cohesion, error handling, and type safety. |
-| `security-by-design` | Secure engineering | Reviewing auth, authorization, secrets, logs, validation, and sensitive data boundaries. |
-| `testing-strategy` | Testing strategy | Selecting test scope, test types, fixtures, doubles, and risk coverage. |
-| `test-driven-development` | Test-Driven Development | Implementing observable behavior, bug fixes, contracts, and protected refactors through the appropriate TDD mode. |
-
-## Delivery Workflow Skills
-
-| Skill | Workflow | Use When |
-| --- | --- | --- |
-| `tlc-spec-driven` | Spec-driven feature delivery | Planning, designing, tasking, implementing, validating, pausing, or resuming features with traceable requirements and verification evidence. |
-
-## Preloaded Skill by Agent
+## Primary Skill by Agent
 
 | Agent | Preloaded Skill |
 | --- | --- |
@@ -53,7 +37,51 @@ Project-specific skills can be added later for a product domain, vendor, platfor
 | `qa-engineer` | `qa-github-actions` |
 | `devops-engineer` | `managing-infrastructure` |
 
-## Tool Permission Tier by Agent
+## On-Demand Practice Skills
+
+| Skill | Use When |
+| --- | --- |
+| `ddd-modeling` | Domain language, bounded contexts, aggregates, value objects, invariants, domain events |
+| `clean-hexagonal-architecture` | Layer ownership, dependency direction, ports, adapters, gateways, external translation, testability boundaries |
+| `cqrs` | Commands, queries, read/write models, idempotency, retryable operations |
+| `security-by-design` | Preventing security defects during architecture or implementation; not final independent review |
+| `testing-strategy` | Choosing test scope, level, fixtures, doubles, module ownership, placement, and risk coverage |
+| `test-driven-development` | Driving applicable implementation through RED/GREEN/REFACTOR or an explicit replacement mode |
+
+## Non-Skill Shared References
+
+| Reference | Use When |
+| --- | --- |
+| `.claude/references/coding-principles.md` | Maintainability or refactoring guidance is materially needed and local project standards are insufficient |
+| `.claude/skills/orchestrating-agents/references/delegation-matrix.md` | Agent count, model class, sequencing, or escalation is unclear |
+| `.claude/skills/testing-strategy/references/module-test-ownership.md` | Planning test location, cross-module ownership, or legacy migration |
+
+## Responsibility Boundaries
+
+```txt
+orchestrating-agents -> delivery lifecycle and routing
+project/feature guides + templates -> planning and .specs artifacts
+architecting-systems -> architecture options and trade-offs
+clean-hexagonal-architecture -> structural layer and boundary decisions
+testing-strategy -> what/where to test
+test-driven-development -> when tests and production code are written
+qa-github-actions -> independent QA, CI, and merge recommendation
+security-by-design -> preventive security guidance
+securing-apps -> independent defensive Security review
+```
+
+## On-Demand Skills by Agent
+
+| Agent | On-Demand Skills |
+| --- | --- |
+| `software-architect` | `ddd-modeling`, `clean-hexagonal-architecture`, `cqrs`, `security-by-design`, `testing-strategy`, `test-driven-development` |
+| `backend-specialist` | `clean-hexagonal-architecture`, `cqrs`, `testing-strategy`, `test-driven-development`, `security-by-design` |
+| `frontend-specialist` | `security-by-design`, `testing-strategy`, `test-driven-development` |
+| `security-engineer` | `security-by-design`, `clean-hexagonal-architecture`, `testing-strategy`, `test-driven-development` |
+| `qa-engineer` | `testing-strategy`, `test-driven-development`, `cqrs`, `ddd-modeling`, `security-by-design` |
+| `devops-engineer` | `security-by-design`, `testing-strategy`, `test-driven-development`, `clean-hexagonal-architecture` |
+
+## Tool Permission Tiers
 
 | Agent | Tier | Tools |
 | --- | --- | --- |
@@ -64,21 +92,6 @@ Project-specific skills can be added later for a product domain, vendor, platfor
 | `frontend-specialist` | Implementation | Read/search, shell, edit/write, skills |
 | `devops-engineer` | Implementation | Read/search, shell, edit/write, skills |
 
-## On-Demand Practice Skills by Agent
-
-| Agent | On-Demand Skills |
-| --- | --- |
-| `software-architect` | `ddd-modeling`, `clean-architecture`, `hexagonal-architecture`, `cqrs`, `security-by-design`, `testing-strategy`, `test-driven-development`, `tlc-spec-driven` |
-| `backend-specialist` | `clean-architecture`, `hexagonal-architecture`, `cqrs`, `code-quality`, `testing-strategy`, `test-driven-development`, `security-by-design`, `tlc-spec-driven` |
-| `frontend-specialist` | `code-quality`, `security-by-design`, `testing-strategy`, `test-driven-development`, `tlc-spec-driven` |
-| `security-engineer` | `security-by-design`, `clean-architecture`, `hexagonal-architecture`, `code-quality`, `testing-strategy`, `test-driven-development`, `tlc-spec-driven` |
-| `qa-engineer` | `testing-strategy`, `test-driven-development`, `cqrs`, `ddd-modeling`, `security-by-design`, `tlc-spec-driven` |
-| `devops-engineer` | `security-by-design`, `code-quality`, `testing-strategy`, `test-driven-development`, `hexagonal-architecture`, `tlc-spec-driven` |
-
 ## Operating Rule
 
-Use the smallest useful set of agents. Do not summon every agent or preload every practice/delivery skill just because a task mentions architecture or implementation.
-
-Architecture-heavy work usually starts with `software-architect`. Implementation moves to `backend-specialist`, `frontend-specialist`, or `devops-engineer`; these executor agents perform TDD when the selected mode requires code changes. Validation and risk review use `qa-engineer` and `security-engineer` when justified, without making review agents the implementation authors by default.
-
-Feature delivery that needs specs, task traceability, gates, UAT, or `.specs/` continuity invokes `tlc-spec-driven` on demand. Within its Execute phase, observable behavior invokes `test-driven-development`; `testing-strategy` remains responsible for selecting test scope and type.
+Use the smallest useful team and least expensive model class that can work safely. QA remains mandatory for code changes, but QA is not the default implementation author. Security triage is mandatory; full Security review depends on risk. Load guides, templates, skills, and references only when their distinct responsibility is needed.
