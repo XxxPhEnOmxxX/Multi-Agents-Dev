@@ -1,142 +1,97 @@
 # Multi-Agents Dev Template
 
-A reusable multi-agent development template for Claude Code, Codex, and other coding-agent workflows.
+A reusable, domain-neutral multi-agent development template for Claude Code, Codex, and other coding-agent workflows.
 
-This repository provides a generic agent, skill, prompt, guide, and template structure that can be cloned into different software projects, then adapted with project-specific rules only when the real project needs them.
+The template keeps always-loaded context small by separating recurring roles, on-demand practices, planning guides, fill-in templates, and detailed references.
 
-The template is intentionally domain-neutral. It is not tied to ERP systems, telecom systems, SaaS products, marketplaces, mobile apps, infrastructure vendors, automation platforms, or any specific company workflow.
-
----
-
-## Core Idea
-
-Use a small stable set of specialist agents and reusable skills to support software delivery without overloading model context.
+## Core Structure
 
 ```txt
 AGENTS.md -> thin Codex-compatible entrypoint
-.claude/CLAUDE.md -> short Claude Code orchestration kernel
-agents -> recurring specialist roles
-skills -> reusable practices and workflows
-prompts -> reusable session bootstrap policies
-guides -> short on-demand planning spines
-templates -> fill-in documents loaded only when needed
-reference docs -> detailed guidance loaded only when needed
+.claude/CLAUDE.md -> compact Claude orchestration kernel
+.claude/agents/ -> recurring specialist roles
+.claude/skills/ -> reusable operational and engineering workflows
+.claude/guides/ -> project and feature planning spines
+.claude/templates/ -> fill-in planning/specification artifacts
+.claude/references/ -> shared guidance without automatic skill triggers
+.claude/prompts/ -> session bootstrap and continuity policy
+.github/ -> issue and PR workflow templates
 ```
 
 Principles:
 
-1. Keep always-loaded context small.
-2. Use agents for recurring responsibilities.
-3. Use skills for repeatable practices invoked on demand.
-4. Use guides and templates for project/feature planning without bloating `CLAUDE.md`.
-5. Use `AGENTS.md` only as a thin Codex adapter, not a duplicate of `.claude/`.
-6. Separate orchestration, test strategy, TDD execution, QA/CI, Security review, and spec-driven delivery.
-7. Make every code change traceable from request through issue closure and handoff.
-
----
-
-## Repository Structure
-
-```txt
-AGENTS.md
-.claude/
-  CLAUDE.md
-  agents/
-  skills/
-  prompts/
-  guides/
-  templates/
-    project/
-    feature/
-  architecture-skill-matrix.md
-  agent-skill-governance.md
-  context-audit.md
-  template-usage.md
-.github/
-  ISSUE_TEMPLATE/
-  PULL_REQUEST_TEMPLATE.md
-```
-
-| Path | Purpose |
-| --- | --- |
-| `AGENTS.md` | Thin Codex-compatible repository entrypoint. Keep minimal. |
-| `.claude/CLAUDE.md` | Always-loaded orchestration kernel for Claude Code. Keep short. |
-| `.claude/agents/` | Specialist subagents with role prompts, tool permissions, and one preloaded primary skill. |
-| `.claude/skills/` | Reusable workflows, architecture practices, quality practices, and operational skills. |
-| `.claude/prompts/` | Reusable session bootstrap policies loaded only when needed. |
-| `.claude/guides/` | Short on-demand guides for project inception and feature planning. |
-| `.claude/templates/` | Fill-in project and feature templates opened only when needed. |
-| `.claude/skills/orchestrating-agents/references/mandatory-code-change-workflow.md` | Detailed mandatory lifecycle for every implementation or alteration of code. |
-| `.claude/architecture-skill-matrix.md` | Human-readable map of agents, preloaded skills, on-demand skills, and tool tiers. |
-| `.claude/agent-skill-governance.md` | Rules for deciding when to add an agent, skill, global rule, or reference document. |
-| `.claude/context-audit.md` | Documentation of context economy decisions and always-loaded vs on-demand content. |
-| `.claude/template-usage.md` | Detailed guide for cloning, adapting, and maintaining this template. |
-
----
+1. One primary preloaded skill per agent.
+2. Extra practices are loaded only when required.
+3. One authority per responsibility.
+4. Guides/templates own specification artifacts; orchestration owns delivery state.
+5. QA is independent and mandatory for code changes.
+6. Security triage is mandatory; full review is risk-based.
+7. Every code change is traceable from request through issue closure and handoff.
 
 ## Included Agents
 
-The template keeps the number of agents stable. Add a new agent only when a project introduces a recurring responsibility that cannot be represented well as a skill.
-
-| Agent | Role | Default tier |
+| Agent | Responsibility | Tier |
 | --- | --- | --- |
-| `software-architect` | Feasibility, architecture, boundaries, trade-offs, DDD, Clean/Hexagonal/CQRS, migrations, testability. | Review/planning |
-| `backend-specialist` | APIs, services, validation, persistence, jobs, integrations, backend tests, TDD implementation. | Implementation |
-| `frontend-specialist` | UI, UX, responsive behavior, accessibility, design systems, observable UI behavior. | Implementation |
-| `security-engineer` | Security triage/review, threat modeling, auth, permissions, secrets, sensitive data, findings. | Review/planning |
-| `qa-engineer` | Mandatory code-change QA, test strategy, acceptance criteria, TDD evidence, CI, release/merge readiness. | Review/planning |
-| `devops-engineer` | Infrastructure, cloud/VPS/bare metal, containers, orchestration, CI/CD, networking, observability, production ops. | Implementation |
-
----
+| `software-architect` | Feasibility, architecture, boundaries, DDD, Clean/Hexagonal/CQRS, migrations, testability | Review/planning |
+| `backend-specialist` | APIs, services, validation, persistence, jobs, integrations, backend behavior and tests | Implementation |
+| `frontend-specialist` | UI, UX, accessibility, state, design systems, observable frontend behavior | Implementation |
+| `security-engineer` | Independent defensive Security review, threat modeling, findings, validation | Review/planning |
+| `qa-engineer` | Independent QA, acceptance criteria, CI, evidence, merge/release recommendation | Review/planning |
+| `devops-engineer` | Infrastructure, runtime, CI/CD, networking, observability, backups, production operations | Implementation |
 
 ## Included Skills
 
-Each agent preloads only one primary operational skill. Architecture, practice, and delivery skills remain on demand.
+The catalog contains **13 skills**.
+
+### Orchestration
 
 | Skill | Purpose |
 | --- | --- |
-| `orchestrating-agents` | Mandatory 17-step code lifecycle, issue/branch/PR state, delegation, review sequencing, merge gates, closure, and handoff. |
-| `smart-dispatch` | Model/task routing and choosing the smallest useful agent team. |
-| `architecting-systems` | System architecture, trade-offs, module boundaries, migrations, runtime views. |
-| `building-backend-apis` | Backend APIs, services, validation, persistence, integrations, jobs. |
-| `designing-frontend` | Product UI, UX, responsive behavior, interface states, design-system consistency. |
-| `securing-apps` | Defensive risk-based Security review and validation. |
-| `qa-github-actions` | Mandatory QA evidence, CI inspection, Actions diagnosis, and merge recommendation. |
-| `managing-infrastructure` | Infrastructure, deployment, runtime, CI/CD, networking, secrets, backups, and observability. |
-| `ddd-modeling` | Domain language, bounded contexts, aggregates, value objects, invariants. |
-| `clean-architecture` | Layer ownership and dependency direction. |
-| `hexagonal-architecture` | Ports, adapters, gateways, repositories, and anti-corruption layers. |
-| `cqrs` | Command/query separation and read/write flow design. |
-| `code-quality` | Maintainability, naming, cohesion, error handling, type safety. |
-| `security-by-design` | Auth, permissions, secrets, validation, logging, sensitive-data boundaries. |
-| `testing-strategy` | Test scope, type, fixtures, doubles, risk coverage, module ownership, and placement. |
-| `test-driven-development` | RED/GREEN/REFACTOR or explicit replacement modes for applicable implementation. |
-| `tlc-spec-driven` | Spec, design, atomic tasks, execution, validation, `.specs/` continuity, and lessons. |
+| `orchestrating-agents` | Mandatory code lifecycle, feasibility, issue/branch/PR state, agent/model routing, review sequencing, merge gates, closure, and handoff |
 
-### Responsibility flow
+### Primary Operational Skills
+
+| Skill | Preloaded by | Purpose |
+| --- | --- | --- |
+| `architecting-systems` | `software-architect` | Architecture questions, options, trade-offs, modules, migrations, runtime views |
+| `building-backend-apis` | `backend-specialist` | Backend APIs, services, persistence, validation, integrations, jobs |
+| `designing-frontend` | `frontend-specialist` | Product UI, UX, responsive behavior, interface states, accessibility |
+| `securing-apps` | `security-engineer` | Independent defensive Security review and safe authorized validation |
+| `qa-github-actions` | `qa-engineer` | Independent QA, acceptance evidence, GitHub Actions, CI diagnosis, merge readiness |
+| `managing-infrastructure` | `devops-engineer` | Infrastructure, runtime, deployment, networking, secrets, backups, observability |
+
+### On-Demand Practice Skills
+
+| Skill | Purpose |
+| --- | --- |
+| `ddd-modeling` | Domain language, bounded contexts, aggregates, value objects, invariants |
+| `clean-hexagonal-architecture` | Layer ownership, dependency direction, ports, adapters, gateways, integration boundaries |
+| `cqrs` | Command/query separation, read/write flows, idempotency |
+| `security-by-design` | Preventive security decisions during architecture and implementation |
+| `testing-strategy` | Test scope, type, fixtures, doubles, module ownership, placement, risk coverage |
+| `test-driven-development` | RED/GREEN/REFACTOR and explicit replacement modes for applicable implementation |
+
+General coding/refactoring principles live in `.claude/references/coding-principles.md` rather than a standalone skill.
+
+## Responsibility Flow
 
 ```txt
-orchestrating-agents -> own the complete delivery lifecycle and gate state
-tlc-spec-driven -> specify, design, task, execute, and validate the feature
-testing-strategy -> choose what/where to test and module ownership
-test-driven-development -> drive applicable atomic implementation cycles
+orchestrating-agents -> lifecycle, routing, gate state, merge, closure
+project/feature guides + templates -> specification, design, tasks, validation artifacts
+testing-strategy -> what and where to test
+test-driven-development -> implementation order for applicable behavior
 qa-github-actions -> independent QA and CI/merge recommendation
-securing-apps -> risk-based defensive Security review
+security-by-design -> preventive design/implementation checks
+securing-apps -> independent risk-based Security review
 ```
 
-TDD is not a separate agent. QA review is mandatory for every code change. Security triage is mandatory, while full Security review depends on risk.
-
----
-
-## Mandatory Workflow for Every Code Change
-
-Every implementation or alteration of code must follow all 17 steps:
+## Mandatory Workflow for Code Changes
 
 ```txt
 1. Receive and classify request
 2. Perform initial feasibility triage
 3. Locate or create issue
-4. Plan impact, execution, tests, agents, and skills
+4. Plan impact, execution, tests, agents, models, and skills
 5. Create issue-linked branch
 6. Execute atomic tasks
 7. Run local tests and gates
@@ -152,109 +107,70 @@ Every implementation or alteration of code must follow all 17 steps:
 17. Update handoff and remove branch
 ```
 
-The workflow applies to:
-
-- application and library code;
-- automated tests;
-- scripts, jobs, CLIs, and generators;
-- migrations and executable seed logic;
-- GitHub Actions and CI/CD code;
-- infrastructure-as-code and deployment automation;
-- configuration and dependencies that alter executable behavior;
-- generated code included in a deliverable.
-
-Small or urgent changes do not bypass the workflow. They may use a short plan, QA light, and a low/not-applicable Security result, but issue, branch, draft PR, QA, Security triage, CI handling, merge gate, closure confirmation, and handoff remain mandatory.
-
-Detailed step entry/exit criteria, correction loops, severity rules, CI exceptions, and gate-freshness requirements live in:
+The complete entry/exit criteria, correction loops, gate freshness, CI exceptions, and merge rules live in:
 
 ```txt
 .claude/skills/orchestrating-agents/references/mandatory-code-change-workflow.md
 ```
 
-### Gate rules
+## Planning and `.specs/`
 
-- Direct code changes on the default branch are prohibited.
-- The draft PR is opened before final QA, Security, and CI decisions.
-- Every required review/check must apply to the latest relevant PR head SHA.
-- Later commits require repetition of affected local, QA, Security, and CI gates.
-- Missing or unavailable GitHub Actions are not passing; use an explicit temporary exception with equivalent local evidence and a follow-up issue.
-- Failed, missing, stale, pending, cancelled, or unresolved required gates block merge.
-- Issue closure and branch cleanup must be confirmed after merge.
+Use:
 
----
+```txt
+.claude/guides/project-from-zero.md
+.claude/guides/feature-planning.md
+.claude/templates/project/
+.claude/templates/feature/
+```
 
-## Tool Permission Model
+Feature planning may create:
+
+```txt
+.specs/STATE.md
+.specs/LESSONS.md
+.specs/features/[feature]/context.md
+.specs/features/[feature]/spec.md
+.specs/features/[feature]/design.md
+.specs/features/[feature]/tasks.md
+.specs/features/[feature]/validation.md
+```
+
+Load only the guide phase and templates needed for the current scope.
+
+## Permission Model
 
 | Tier | Agents | Default behavior |
 | --- | --- | --- |
-| Review/planning | `software-architect`, `security-engineer`, `qa-engineer` | Inspect, test, review, and recommend without directly editing files. |
-| Implementation | `backend-specialist`, `frontend-specialist`, `devops-engineer` | Apply scoped changes after planning and delegation. |
+| Review/planning | `software-architect`, `security-engineer`, `qa-engineer` | Inspect, test, review, and recommend without editing by default |
+| Implementation | `backend-specialist`, `frontend-specialist`, `devops-engineer` | Apply scoped changes after issue, plan, and delegation |
 
-Review/planning agents remain read-oriented by default. The mandatory workflow does not broaden tool permissions or add skill preloads.
+Skill consolidation does not broaden permissions or add preloads.
 
----
+## Adapting the Template
 
-## How to Use This Template
-
-1. Copy `.claude/` into the target project.
+1. Copy `.claude/` into the target repository.
 2. Copy `AGENTS.md` when Codex-compatible workflows are needed.
-3. Copy/adapt `.github/ISSUE_TEMPLATE/task.md` and `.github/PULL_REQUEST_TEMPLATE.md`.
-4. Keep base agents unless the project clearly needs a new recurring role.
-5. Keep `.claude/CLAUDE.md` short and global.
-6. Use `.claude/prompts/bootstrap.md` to start/resume sessions.
-7. Use `.claude/guides/project-from-zero.md` for project inception.
-8. Use `.claude/guides/feature-planning.md` for feature planning.
-9. Use `.claude/templates/` to create project and feature specs.
-10. Add project-specific skills only after the domain/platform is known.
-11. Update `.claude/context-audit.md` when always-loaded context, workflow authority, topology, or preload policy changes.
-12. Use `.claude/agent-skill-governance.md` before adding agents or changing permissions.
+3. Adapt `.github/ISSUE_TEMPLATE/task.md` and `.github/PULL_REQUEST_TEMPLATE.md`.
+4. Keep the six base agents unless a distinct recurring role is proven.
+5. Keep entrypoints concise.
+6. Add project-specific skills only after the real domain, vendor, or platform is known.
+7. Update `.claude/context-audit.md` when context topology changes.
+8. Use `.claude/agent-skill-governance.md` before adding agents, skills, preloads, or permissions.
 
-See `.claude/template-usage.md` for the full adaptation guide.
-
----
-
-## What Belongs in the Base Template
-
-Good candidates:
-
-- universal software-engineering roles;
-- reusable architecture practices;
-- security, testing, TDD, infrastructure, QA, and quality practices;
-- generic issue, branch, draft PR, review, CI, merge, closure, and handoff workflow;
-- generic context-economy and agent-governance rules;
-- stack-neutral feature-delivery workflows kept on demand;
-- small guide spines and reusable templates.
-
-Poor candidates:
-
-- ERP-, telecom-, payment-, vendor-, cloud-, Docker-, or n8n-specific assumptions;
-- company-specific deployment commands;
-- project-specific environment variables;
-- product-specific domain language;
-- one-off workflow details.
-
-Project-specific knowledge belongs in project adaptations.
-
----
+See `.claude/template-usage.md` for the complete adaptation guide.
 
 ## Maintenance Checklist
 
-Before merging changes to this template, check:
-
 ```txt
-- Is this generic enough for many software projects?
-- Does it increase always-loaded context unnecessarily?
-- Does any agent preload more than one primary skill?
-- Did tool permissions become broader than necessary?
-- Does it preserve the mandatory code-change workflow?
-- Does it duplicate orchestrating-agents, testing-strategy, TDD, QA, Security, or SDD responsibilities?
-- Should detail live in a reference/template rather than CLAUDE.md?
-- Are project-specific examples avoided or clearly optional?
-- Is issue, PR, QA, Security, CI, merge, closure, and handoff evidence documented?
+[ ] Generic across multiple project types
+[ ] No unnecessary always-loaded context
+[ ] Exactly one primary preload per agent
+[ ] No overlapping skill responsibility
+[ ] No deleted/renamed skill references
+[ ] No broader permissions than required
+[ ] Mandatory code lifecycle preserved
+[ ] QA/Security/testing responsibilities remain distinct
+[ ] Project-specific detail stays in project clones
+[ ] Validation, rollback, and follow-up evidence documented
 ```
-
----
-
-## Current Status
-
-This template is a reusable foundation. Improvements should come from real project usage, while preserving the mandatory delivery lifecycle and keeping specialized detail on demand.
