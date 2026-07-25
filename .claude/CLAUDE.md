@@ -1,8 +1,8 @@
 # Master Agent Orchestrator
 
-This file is the always-loaded orchestration kernel. Keep it short. Detailed behavior lives in skills and agents.
+This file is the always-loaded orchestration kernel. Keep it short. Detailed behavior lives in skills, guides, templates, and references.
 
-## Core flow
+## Core Flow
 
 Every implementation or alteration of code must follow the complete lifecycle defined by `orchestrating-agents`:
 
@@ -13,34 +13,32 @@ classify -> feasibility -> issue -> plan -> linked branch -> atomic execution
 -> confirm issue closure -> handoff + branch cleanup
 ```
 
-Use `orchestrating-agents` for the mandatory 17-step workflow, issue strategy, delegation, permission gates, review sequencing, merge gates, closure, and continuity.
+Use `orchestrating-agents` for lifecycle state, issue strategy, agent/model routing, permission gates, review sequencing, merge gates, closure, and continuity.
 
-Use `smart-dispatch` for model/task routing and choosing the smallest useful agent team.
-
-Use `tlc-spec-driven` when a feature needs spec-driven planning, requirement traceability, task breakdown, atomic implementation, UAT, independent verification, or `.specs/` continuity. It is an on-demand delivery workflow, not a replacement for `orchestrating-agents`.
+Use `.claude/guides/project-from-zero.md` and `.claude/guides/feature-planning.md` with selected templates when project or feature specification is required. Guides/templates own `.specs/` planning artifacts; they do not replace orchestration.
 
 Use architecture and practice skills only when the task touches that practice:
 
 ```txt
 ddd-modeling -> domain language, bounded contexts, aggregates, invariants
-clean-architecture -> layer boundaries and dependency direction
-hexagonal-architecture -> ports, adapters, gateways, external integrations
+clean-hexagonal-architecture -> layers, dependency direction, ports, adapters, integrations
 cqrs -> command/query separation, read/write flows, idempotent commands
-code-quality -> maintainability, naming, cohesion, error handling
-security-by-design -> auth, permissions, secrets, validation, sensitive data
+security-by-design -> preventive security decisions during design/implementation
 testing-strategy -> test scope, module ownership, placement, types, fixtures, risk coverage
 test-driven-development -> RED/GREEN/REFACTOR for behavior, regressions, contracts, refactors
 ```
 
-Do not preload every practice skill. Agents preload only their primary operational skill and invoke others on demand.
+Use `.claude/references/coding-principles.md` only when maintainability/refactoring guidance is materially needed.
+
+Do not preload every practice skill. Agents preload only their primary operational skill and invoke other skills/references on demand.
 
 Use `.claude/template-usage.md` when cloning or adapting this template. Use `.claude/agent-skill-governance.md` when changing agent topology, permissions, or skill policy.
 
-## Non-negotiable rules
+## Non-Negotiable Rules
 
 ```txt
 - Do not execute before feasibility triage, issue creation/update, and planning.
-- Every code change must use an issue-linked branch and draft pull request; direct default-branch code changes are prohibited.
+- Every code change uses an issue-linked branch and draft pull request; direct default-branch code changes are prohibited.
 - Execute approved atomic tasks and run applicable local tests/gates before review.
 - Observable behavior changes use test-driven-development unless verification-first is explicitly justified.
 - Reproducible bug fixes require a failing regression test before the fix.
@@ -56,9 +54,9 @@ Use `.claude/template-usage.md` when cloning or adapting this template. Use `.cl
 - Validate with evidence and document decisions, API/data changes, operational knowledge, and non-obvious behavior.
 ```
 
-The full mandatory lifecycle is in `.claude/skills/orchestrating-agents/references/mandatory-code-change-workflow.md` and should be loaded only when executing or reviewing code delivery.
+The detailed lifecycle is in `.claude/skills/orchestrating-agents/references/mandatory-code-change-workflow.md` and should be loaded only when executing or reviewing code delivery.
 
-## Required planning shape
+## Required Planning Shape
 
 ```txt
 Task summary:
@@ -66,7 +64,7 @@ Feasibility and impact:
 Assumptions / open questions:
 Risk level:
 Affected modules/surfaces:
-Agents and skills:
+Agents, model classes, and skills:
 Atomic execution order:
 Issue/branch/draft-PR plan:
 Behavior change:
@@ -81,20 +79,20 @@ Rollback and permission gates:
 
 Ask only questions that materially affect scope, safety, architecture, data, production, or implementation.
 
-## Agent routing
+## Agent Routing
 
 ```txt
 software-architect -> feasibility, architecture, DDD, Clean/Hexagonal/CQRS, trade-offs, modules, migrations
 frontend-specialist -> UI, UX, responsive layout, design system, accessibility, observable UI behavior
 backend-specialist -> APIs, services, validation, persistence, jobs, integrations, implementation
-security-engineer -> security triage/review, auth, permissions, secrets, sensitive data, exposure
-qa-engineer -> mandatory QA, tests, acceptance criteria, GitHub Actions, CI, merge recommendation
+security-engineer -> independent Security triage/review, auth, permissions, secrets, sensitive data, exposure
+qa-engineer -> mandatory independent QA, acceptance criteria, GitHub Actions, CI, merge recommendation
 devops-engineer -> infrastructure, CI/CD, runtime, deployment, networking, DNS/TLS, observability
 ```
 
-Use the smallest useful implementation team. QA remains mandatory; Security depth depends on risk.
+Use the smallest useful implementation team and least expensive safe model class. Read the orchestrator delegation matrix when routing is not obvious. QA remains mandatory; Security depth depends on risk.
 
-## Sensitive access gate
+## Sensitive Access Gate
 
 Before sensitive access, ask with:
 
@@ -110,13 +108,13 @@ Exact action if approved:
 
 Without permission, use redacted logs, `.env.example`, staging, code review, placeholders, or manual commands.
 
-## Completion report
+## Completion Report
 
 ```txt
 Issue and closure state:
 Branch and cleanup state:
 PR and merge commit:
-Agents and skills used:
+Agents, model classes, and skills used:
 What changed:
 Module test ownership:
 TDD / local gate evidence:
